@@ -49,6 +49,7 @@
 .lab button { font: 500 13px/1 var(--mono); color: var(--l-ink); background: transparent; border: 0; border-radius: 7px; padding: 9px 12px; cursor: pointer; transition: background-color .12s, color .12s, transform .08s; }
 .lab button:hover { background: var(--l-fill); }
 .lab button:active { transform: scale(.97); }
+.lab button:disabled { opacity: .45; cursor: default; pointer-events: none; }
 .lab button.primary { background: var(--l-acc); color: var(--l-on-acc); min-width: 70px; }
 .lab button.primary:hover { background: color-mix(in srgb, var(--l-acc) 85%, var(--l-ink)); }
 .seg.small button { padding: 7px 10px; font-size: 12px; color: var(--l-sec); }
@@ -67,6 +68,7 @@
 .dp text { fill: var(--l-ink); font-size: 12px; text-anchor: middle; }
 .dp .ah { fill: var(--l-line2); }
 .dp .slot rect { fill: none; stroke: var(--l-line2); stroke-dasharray: 3 4; }
+.dp .stage-hdr { fill: var(--l-sec); font-size: 10.5px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
 .dp .slot-t { fill: var(--l-sec); font-size: 11px; letter-spacing: .06em; }
 .dp .bar rect { fill: var(--l-fill); stroke: var(--l-line2); transition: fill .2s, stroke .2s; }
 .dp .bar-t { fill: var(--l-sec); font-size: 10.5px; }
@@ -224,6 +226,7 @@
 .led-g.on i, .fp-led.on i { background: var(--led-g); box-shadow: 0 0 6px var(--led-g); }
 .led-y.on i, .fp-led.warn.on i { background: var(--led-y); box-shadow: 0 0 6px var(--led-y); }
 .led-r.on i { background: var(--led-r); box-shadow: 0 0 6px var(--led-r); }
+.led-b.on i { background: #4CC3FF; box-shadow: 0 0 6px #4CC3FF; }
 
 /* mode selector on the band: a two-position keyswitch */
 .lab .mode-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; padding: 5px; border-radius: 12px; background: rgba(10, 5, 2, .5); border: 1px solid rgba(243, 233, 218, .12); }
@@ -259,41 +262,70 @@
 .fp-ind { display: grid; grid-template-columns: repeat(2, auto); gap: 12px 16px; align-content: center; padding: 10px 14px; border-radius: 8px; background: var(--l-well); box-shadow: inset 0 1px 3px rgba(38, 32, 26, .28); }
 .fp-ind .fp-led { flex-direction: row; gap: 8px; }
 
-/* switch bank on a grey plate: 16 evenly spaced switches, all the same colour.
-   No printed labels: a strip of silver duct tape with ruler ticks and marker lettering, like the owner's board. */
-.fp-bank { display: grid; gap: 10px; padding: 16px clamp(10px, 2vw, 24px) 18px; border-radius: 12px; background: var(--l-plate); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .15); }
-.fp-ledrow, .fp-sws, .fp-tape { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: clamp(2px, .6vw, 8px); }
-.fp-ledrow .ld { justify-self: center; width: 8px; height: 8px; border-radius: 50%; background: #5E5B55; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .4); }
-.fp-ledrow .ld.on { background: var(--led-g); box-shadow: 0 0 7px var(--led-g); }
+/* switch bank on a grey plate: 16 evenly spaced switches with bit numbers, live switch LEDs,
+   field-accented caps, and a refined strip of black electrical tape with marker dots and brackets. */
+.fp-bank { display: grid; gap: 8px; padding: 14px clamp(10px, 2vw, 24px) 18px; border-radius: 12px; background: var(--l-plate); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .15); }
+.fp-bitrow, .fp-ledrow, .fp-sws, .fp-tape { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: clamp(2px, .6vw, 8px); }
+.fp-bitrow .bn { text-align: center; font: 600 10.5px/1 var(--mono); color: #F2EFE7; text-shadow: 0 1px 1px rgba(0, 0, 0, .45); opacity: .9; }
+.fp-ledrow .ld { justify-self: center; width: 9px; height: 9px; border-radius: 50%; background: #4F4D47; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55); transition: background-color .12s, box-shadow .12s; }
+.fp-ledrow .ld.on { background: var(--led-g); box-shadow: 0 0 8px var(--led-g), inset 0 1px 1px rgba(255, 255, 255, .6); }
 .lab .fp-sws button.tsw { display: grid; justify-items: center; padding: 2px 0; min-width: 0; background: none; border: 0; border-radius: 6px; box-shadow: none; }
 .lab .fp-sws button.tsw:hover { background: rgba(255, 255, 255, .08); }
 .lab .fp-sws button.tsw:focus-visible { outline: 2px solid #F3F1EC; outline-offset: 1px; }
-.sw-slot { position: relative; width: clamp(15px, 2.3vw, 24px); height: 50px; border-radius: 4px; background: #3A3936; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .25); }
-.sw-cap { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 22px; border-radius: 3px; background: #DAD7CF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(0, 0, 0, .15), 0 1px 2px rgba(0, 0, 0, .5); transition: bottom .12s cubic-bezier(.3, .7, .2, 1); }
-.tsw[aria-checked="true"] .sw-cap { bottom: 24px; }
+.sw-slot { position: relative; width: clamp(15px, 2.3vw, 24px); height: 50px; border-radius: 4px; background: #2D2C29; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .22); }
+.sw-cap { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 22px; border-radius: 3px; background: #C8C4BA; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(0, 0, 0, .2), 0 1px 2px rgba(0, 0, 0, .55); transition: bottom .12s cubic-bezier(.3, .7, .2, 1), background-color .12s; }
+.sw-cap::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: rgba(0, 0, 0, .22); }
+.tsw.g-f .sw-slot { border-top: 2px solid var(--cap-f); }
+.tsw.g-t .sw-slot { border-top: 2px solid var(--cap-t); }
+.tsw.g-i .sw-slot { border-top: 2px solid var(--cap-i); }
+.tsw.g-a .sw-slot { border-top: 2px solid var(--cap-a); }
+.tsw.g-b .sw-slot { border-top: 2px solid var(--cap-b); }
+.tsw[aria-checked="true"] .sw-cap { bottom: 24px; background: #F0EDE5; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 2px 4px rgba(0, 0, 0, .6); }
+.tsw.g-f[aria-checked="true"] .sw-cap::after { background: var(--cap-f); }
+.tsw.g-t[aria-checked="true"] .sw-cap::after { background: var(--cap-t); }
+.tsw.g-i[aria-checked="true"] .sw-cap::after { background: #6E675C; }
+.tsw.g-a[aria-checked="true"] .sw-cap::after { background: var(--cap-a); }
+.tsw.g-b[aria-checked="true"] .sw-cap::after { background: var(--cap-b); }
+
+/* Black electrical tape strip with white paint-marker dots and field brackets (after the owner's board). */
 .fp-tape {
-  position: relative; row-gap: 1px; margin: 0 -6px; padding: 0 6px 8px; transform: rotate(-.5deg);
+  position: relative; row-gap: 4px; margin: 2px -6px 0; padding: 8px 6px 9px; transform: rotate(-.35deg);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, .12)),
-    linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .18) 34%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .07) 73%, rgba(0, 0, 0, 0) 76%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, .1) 0 1px, rgba(0, 0, 0, .05) 1px 2px, rgba(0, 0, 0, 0) 2px 4px),
-    #A9A9A4;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .45);
-  clip-path: polygon(0 6%, 1.2% 0, 99% 3%, 100% 18%, 99.4% 52%, 100% 90%, 98.6% 100%, .8% 96%, 0 74%, .5% 40%);
-  font: 400 19px/1.1 "Permanent Marker", "Comic Sans MS", cursive; color: #141311; letter-spacing: .04em; text-align: center;
+    linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, .22)),
+    linear-gradient(102deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, .07) 32%, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0) 68%, rgba(255, 255, 255, .05) 72%, rgba(255, 255, 255, 0) 76%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, rgba(0, 0, 0, .06) 1px 3px),
+    #1F1E1C;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+  clip-path: polygon(0 4%, .8% 0, 99.2% 2%, 100% 14%, 99.5% 54%, 100% 92%, 99% 100%, .7% 97%, 0 78%, .4% 38%);
+  font: 400 16px/1.1 "Permanent Marker", "Comic Sans MS", cursive; color: #EFECE3; letter-spacing: .05em; text-align: center;
 }
-.fp-tape span { display: block; }
-/* ruler ticks: a long mark under each switch, short marks between switches */
-.fp-tape .tk { position: relative; grid-row: 1; height: 10px; }
-.fp-tape .tk::before { content: ""; position: absolute; left: 50%; top: 0; width: 1.5px; height: 9px; background: #141311; }
-.fp-tape .tk::after { content: ""; position: absolute; left: calc(-1 * clamp(1px, .3vw, 4px)); top: 0; width: 1px; height: 5px; background: #141311; }
-.fp-tape .tk:first-child::after { display: none; }
-.tp-op { grid-row: 2; grid-column: 1 / span 2; transform: rotate(-3deg); } .tp-alu { grid-row: 2; grid-column: 3 / span 3; transform: rotate(1.5deg); }
-.tp-rt { grid-row: 2; grid-column: 6 / span 3; transform: rotate(-1deg); } .tp-ra { grid-row: 2; grid-column: 11 / span 3; transform: rotate(2deg); } .tp-rb { grid-row: 2; grid-column: 14 / span 3; transform: rotate(-2deg); }
-.tp-funct { grid-row: 3; grid-column: 1 / span 5; transform: rotate(1deg); } .tp-imm { grid-row: 3; grid-column: 9 / span 8; transform: rotate(-1deg); }
-@media (max-width: 599px) { .sw-slot { height: 40px; } .sw-cap { height: 17px; } .tsw[aria-checked="true"] .sw-cap { bottom: 19px; } .fp-tape { font-size: 13.5px; letter-spacing: 0; } }
-@media (prefers-reduced-motion: reduce) { .sw-cap { transition: none; } }
+.fp-tape .tp-grp { grid-row: 1; display: grid; gap: 4px; align-content: start; position: relative; }
+.fp-tape .tp-grp + .tp-grp::before { content: ""; position: absolute; left: calc(-0.5 * clamp(2px, .6vw, 8px)); top: 1px; bottom: 2px; width: 1px; background: rgba(239, 236, 227, .16); }
+.fp-tape .tp-dots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: clamp(2px, .6vw, 8px); justify-items: center; align-items: center; height: 8px; }
+.fp-tape .tp-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(239, 236, 227, .82); }
+.fp-tape .tp-hi .tp-dots i { background: rgba(239, 236, 227, .42); }
+.fp-tape .tp-lbl { display: block; text-shadow: 0 1px 1px rgba(0, 0, 0, .5); }
+.tp-op { grid-column: 1 / span 2; }
+.tp-alu { grid-column: 3 / span 3; }
+.tp-rt { grid-column: 6 / span 3; }
+.tp-hi { grid-column: 9 / span 2; }
+.tp-ra { grid-column: 11 / span 3; }
+.tp-rb { grid-column: 14 / span 3; }
+.tp-span { grid-row: 2; display: flex; align-items: center; gap: 6px; padding: 2px 2px 0; font-size: 14.5px; color: rgba(239, 236, 227, .92); }
+.tp-span::before, .tp-span::after { content: ""; flex: 1 1 0; height: 7px; border-bottom: 1.5px solid rgba(239, 236, 227, .65); }
+.tp-span::before { border-left: 1.5px solid rgba(239, 236, 227, .65); border-bottom-left-radius: 2px; }
+.tp-span::after { border-right: 1.5px solid rgba(239, 236, 227, .65); border-bottom-right-radius: 2px; }
+.tp-span span { flex: 0 0 auto; }
+.tp-funct { grid-column: 1 / span 5; }
+.tp-imm { grid-column: 9 / span 8; }
+@media (max-width: 599px) {
+  .sw-slot { height: 40px; } .sw-cap { height: 17px; } .tsw[aria-checked="true"] .sw-cap { bottom: 19px; }
+  .fp-bitrow .bn { font-size: 9px; }
+  .fp-tape { font-size: 12.5px; letter-spacing: 0; padding: 6px 4px 7px; }
+  .fp-tape .tp-dots i { width: 4px; height: 4px; }
+  .tp-span { font-size: 11.5px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .sw-cap, .fp-ledrow .ld { transition: none; } }
 
 .fp-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
 .lab .key { padding: 10px 14px; font: 500 13px/1 var(--mono); }
@@ -317,6 +349,13 @@
 .fp-ch details { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--l-sec); }
 .fp-ch summary { cursor: pointer; width: fit-content; font: 500 11.5px/1 var(--mono); color: var(--t-b); }
 .fp-ch details p { margin-top: 6px !important; }
+/* non-zero data memory strip in front panel */
+.fp-mem { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font: 400 12px/1.2 var(--mono); }
+.fp-mem:empty::before { content: "All 256 bytes are 0."; color: var(--l-sec); font-size: 11.5px; }
+.fp-mem li { display: inline-flex; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--l-inset); transition: background-color .3s; }
+.fp-mem li.w { background: color-mix(in srgb, var(--l-moss) 26%, var(--l-inset)); }
+.fp-mem .rn { color: var(--l-sec); }
+.fp-mem .rv { font-weight: 500; font-variant-numeric: tabular-nums; }
 /* the printout: green-bar paper */
 .fp-log { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; border-radius: 6px; font: 400 11.5px/1.35 var(--mono); background: var(--l-paper); box-shadow: inset 0 1px 2px rgba(38, 32, 26, .18); }
 .fp-log:empty::before { content: "Press BTNC to execute the switches."; display: block; padding: 10px; color: var(--l-sec); }
@@ -334,6 +373,8 @@
 .lab .fp-ops th { text-align: left; font: 500 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--l-sec); padding: 4px 6px; border-bottom: 1px solid var(--l-line2); }
 .lab .fp-ops td { padding: 4px 6px; border-bottom: 1px solid var(--l-line); }
 .lab .fp-ops td:first-child { font-weight: 600; }
+.lab .fp-ops tbody tr[data-fp-funct] { cursor: pointer; transition: background-color .1s; }
+.lab .fp-ops tbody tr[data-fp-funct]:hover { background: var(--l-fill); }
 
 /* The lab sits inside the project page's .prose article: undo its list and details styling. */
 .prose .lab ol, .prose .lab ul { padding-left: 0; margin: 0; }

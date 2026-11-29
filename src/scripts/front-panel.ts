@@ -1,7 +1,7 @@
 // Browser controller for the front panel (switch mode) in src/components/cpu/FrontPanel.astro.
 // All machine behaviour comes from src/lib/cpu/single.ts; this file only keeps the switches, the log and the drawing.
 import { decode, bin } from '../lib/cpu/isa';
-import { panelPowerOn, clockIn, PANEL_LEDS, CHALLENGES, type PanelState, type Effect } from '../lib/cpu/single';
+import { panelPowerOn, clockIn, CHALLENGES, type PanelState, type Effect } from '../lib/cpu/single';
 import { seg7 } from './seg7';
 
 const LOG_MAX = 40;
@@ -17,9 +17,20 @@ export function mountPanel(root: HTMLElement) {
   const solved = new Map<string, number>();
   const drawSeg = seg7($('[data-fp-seg7]'));
   const switches = $$<HTMLButtonElement>('[data-sw]');
+  const leds = $$<HTMLElement>('[data-ld]');
 
-  // static LED row: LD15 = SWmode, LD11..LD9 = jumpLimit[2:0] after reset
-  $$('[data-ld]').forEach((l) => l.classList.toggle('on', ((PANEL_LEDS >> Number(l.dataset.ld)) & 1) === 1));
+  // Build challenge items once so open Hint <details> elements stay open across switch clicks.
+  const chItems = new Map<string, { li: HTMLLIElement; status: HTMLElement }>();
+  $('[data-fp-ch]').replaceChildren(...CHALLENGES.map((c) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="ch-led" aria-hidden="true"></span><div><p class="ch-t"></p><p class="ch-g"></p><p class="ch-s"></p><details><summary>Hint</summary><p></p></details></div>`;
+    li.querySelector('.ch-t')!.textContent = c.title;
+    li.querySelector('.ch-g')!.textContent = c.goal;
+    li.querySelector('details p')!.textContent = c.hint;
+    const status = li.querySelector<HTMLElement>('.ch-s')!;
+    chItems.set(c.id, { li, status });
+    return li;
+  }));
 
   const fieldsHtml = (w: number) => {
     const b = bin(w, 16);
@@ -30,6 +41,9 @@ export function mountPanel(root: HTMLElement) {
     switches.forEach((b) => {
       const on = ((sw >> Number(b.dataset.sw)) & 1) === 1;
       b.setAttribute('aria-checked', String(on));
+    });
+    leds.forEach((l) => {
+      l.classList.toggle('on', ((sw >> Number(l.dataset.ld)) & 1) === 1);
     });
     const d = decode(sw);
     $('[data-fp-asm]').textContent = d.text;
@@ -49,6 +63,16 @@ export function mountPanel(root: HTMLElement) {
       return li;
     }));
 
+    const memEntries: HTMLLIElement[] = [];
+    s.mem.forEach((v, addr) => {
+      if (v === 0 && last?.memAddr !== addr) return;
+      const li = document.createElement('li');
+      if (last?.memAddr === addr) li.className = 'w';
+      li.innerHTML = `<span class="rn">M[${addr}]</span><span class="rv">${v}</span>`;
+      memEntries.push(li);
+    });
+    $('[data-fp-mem]').replaceChildren(...memEntries);
+
     $('[data-fp-count]').textContent = `${s.clocks} press${s.clocks === 1 ? '' : 'es'}`;
     $('[data-fp-log]').replaceChildren(...log.map((e) => {
       const li = document.createElement('li');
@@ -59,17 +83,12 @@ export function mountPanel(root: HTMLElement) {
       return li;
     }));
 
-    $('[data-fp-ch]').replaceChildren(...CHALLENGES.map((c) => {
-      const li = document.createElement('li');
+    for (const c of CHALLENGES) {
+      const item = chItems.get(c.id)!;
       const at = solved.get(c.id);
-      li.className = at !== undefined ? 'done' : '';
-      li.innerHTML = `<span class="ch-led" aria-hidden="true"></span><div><p class="ch-t"></p><p class="ch-g"></p><p class="ch-s"></p><details><summary>Hint</summary><p></p></details></div>`;
-      li.querySelector('.ch-t')!.textContent = c.title;
-      li.querySelector('.ch-g')!.textContent = c.goal;
-      li.querySelector('.ch-s')!.textContent = at !== undefined ? `Solved in ${at} press${at === 1 ? '' : 'es'} (par ${c.par}).` : `Par: ${c.par} presses.`;
-      li.querySelector('details p')!.textContent = c.hint;
-      return li;
-    }));
+      item.li.classList.toggle('done', at !== undefined);
+      item.status.textContent = at !== undefined ? `Solved in ${at} press${at === 1 ? '' : 'es'} (par ${c.par}).` : `Par: ${c.par} presses.`;
+    }
     $('[data-fp-score]').textContent = `${solved.size} of ${CHALLENGES.length} solved`;
   }
 
@@ -87,10 +106,10 @@ export function mountPanel(root: HTMLElement) {
   function setWord(text: string): boolean {
     const t = text.trim().replace(/[\s_]/g, '');
     let w: number | null = null;
-    if (/^[01]{16}$/.test(t)) w = parseInt(t, 2);
+    if (/^(?:0b)?[01]{16}$/i.test(t)) w = parseInt(t.replace(/^0b/i, ''), 2);
     else if (/^0x[0-9a-f]{1,4}$/i.test(t)) w = parseInt(t.slice(2), 16);
     const err = $('[data-fp-err]');
-    if (w === null) { err.textContent = 'Enter 16 binary digits (spaces allowed) or a hex word such as 0x412A.'; return false; }
+    if (w === null) { err.textContent = 'Enter 16 binary digits (spaces or 0b allowed) or a hex word such as 0x412A.'; return false; }
     err.textContent = '';
     sw = w; render();
     return true;
@@ -100,6 +119,13 @@ export function mountPanel(root: HTMLElement) {
     const t = ev.target as HTMLElement;
     const b = t.closest<HTMLButtonElement>('[data-sw]');
     if (b) { sw ^= 1 << Number(b.dataset.sw); render(); return; }
+    const fnRow = t.closest<HTMLElement>('[data-fp-funct]');
+    if (fnRow?.dataset.fpFunct) {
+      const f = parseInt(fnRow.dataset.fpFunct, 2) & 0x1f;
+      sw = (f << 11) | (sw & 0x07ff);
+      render();
+      return;
+    }
     const act = t.closest<HTMLElement>('[data-fp]')?.dataset.fp;
     if (act === 'clock') clock();
     else if (act === 'zero') { sw = 0; render(); }

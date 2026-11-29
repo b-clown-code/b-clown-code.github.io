@@ -1,51 +1,122 @@
 #!/usr/bin/env python3
-"""Fail if dist/ contains forbidden strings, or any JPEG carries EXIF data."""
-import re, sys
-from pathlib import Path
-from PIL import Image
+"""Check build output (or an exact Git commit tree) for private data."""
+import argparse
+import io
+import re
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
 
-DIST = Path(__file__).resolve().parent.parent / 'dist'
-SUBSTR = ['ts.net', '192.168.', '/mnt/', '/home/']
-WORDS: list[str] = []  # whole words, case-insensitive
-# Owner-specific hostnames, usernames and names live in an untracked file (one per line; "word:" prefix = whole word).
-PRIVATE = Path(__file__).resolve().parent / 'scrub-private.txt'
-if PRIVATE.is_file():
-    for line in PRIVATE.read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith('#'): continue
-        (WORDS.append(line[5:]) if line.startswith('word:') else SUBSTR.append(line))
+from PIL import Image, UnidentifiedImageError
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / 'dist'
+PRIVATE = ROOT / 'scripts' / 'scrub-private.txt'
+BUILTIN = [r'ts\.net', r'192\.168\.', r'[/]mnt[/]', r'[/]home[/]']
 PHONE = re.compile(r'(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)')
-TEXT_EXT = {'.html', '.svg', '.css', '.js', '.json', '.txt', '.xml', '.map', '.webmanifest'}
+IMAGE_EXT = {'.jpg', '.jpeg', '.png'}
 
-def main() -> int:
-    if not DIST.is_dir():
-        print('dist/ missing: run npm run build first'); return 1
-    bad = 0
-    pats = [(s, re.compile(re.escape(s), re.I)) for s in SUBSTR]
-    pats += [(w, re.compile(r'\b' + w + r'\b', re.I)) for w in WORDS]
-    pats.append(('phone number', PHONE))
-    files = [p for p in DIST.rglob('*') if p.is_file()]
-    for p in files:
-        rel = p.relative_to(DIST)
-        if p.suffix.lower() in TEXT_EXT:
-            txt = p.read_text(errors='replace')
-            for name, rx in pats:
-                if name == 'phone number' and p.suffix.lower() == '.svg':
-                    continue  # SVG path data is full of digit runs; text in SVGs is covered by the other checks
-                m = rx.search(txt)
-                if m:
-                    print(f'{rel}: forbidden "{name}" near: {txt[max(0, m.start()-30):m.end()+30]!r}'); bad += 1
+
+def private_patterns():
+    substrings = []
+    words = []
+    if PRIVATE.is_file():
+        for line in PRIVATE.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            if line.startswith('word:'):
+                words.append(line[5:])
+            else:
+                substrings.append(line)
+    patterns = BUILTIN + [re.escape(s) for s in substrings if s]
+    patterns += [r'\b' + re.escape(w) + r'\b' for w in words if w]
+    return [re.compile(pattern, re.I) for pattern in patterns]
+
+
+def private_exclusions():
+    """Use the repository's owner-only ignore section as the exclusion list."""
+    ignore = (ROOT / '.gitignore').read_text().splitlines()
+    try:
+        start = ignore.index('# private, owner-only files (never commit)') + 1
+    except ValueError:
+        raise ValueError('owner-only exclusion section is missing')
+    paths = []
+    for line in ignore[start:]:
+        line = line.strip()
+        if line.startswith('#'):
+            break
+        if line:
+            paths.append(line.rstrip('/'))
+    if 'scripts/scrub-private.txt' not in paths:
+        raise ValueError('private filter exclusion is missing')
+    return paths
+
+
+def commit_files(commit):
+    # Resolve once so every subsequent read addresses exactly the same tree.
+    tree = subprocess.check_output(['git', 'rev-parse', '--verify', '--end-of-options',
+                                    commit + '^{tree}'], cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
+    entries = subprocess.check_output(['git', 'ls-tree', '-rz', '--full-tree', tree], cwd=ROOT)
+    for entry in entries.split(b'\0'):
+        if not entry:
+            continue
+        header, name = entry.split(b'\t', 1)
+        mode, kind, oid = header.split()
+        if kind != b'blob':
+            continue
+        data = subprocess.check_output(['git', 'cat-file', 'blob', oid.decode()], cwd=ROOT)
+        yield name.decode('utf-8', 'surrogateescape'), data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--commit', help='scan the exact Git commit tree instead of dist/')
+    args = parser.parse_args()
+    try:
+        exclusions = private_exclusions()
+        if args.commit:
+            files = list(commit_files(args.commit))
         else:
-            data = p.read_bytes()
-            for s in SUBSTR:  # raw bytes of images etc.
-                if s.encode().lower() in data.lower():
-                    print(f'{rel}: forbidden "{s}" in binary'); bad += 1
-        if p.suffix.lower() in {'.jpg', '.jpeg'}:
-            with Image.open(p) as im:
-                if len(im.getexif()) or 'exif' in im.info or 'xmp' in im.info:
-                    print(f'{rel}: JPEG has EXIF/XMP metadata'); bad += 1
+            if not DIST.is_dir():
+                print('dist/ missing: run npm run build first')
+                return 1
+            files = [(p.relative_to(DIST).as_posix(), p.read_bytes())
+                     for p in DIST.rglob('*') if p.is_file()]
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        print('check:scrub FAILED: unable to read exclusions or requested input')
+        return 1
+
+    patterns = private_patterns()
+    bad = 0
+    for name, data in files:
+        path = PurePosixPath(name)
+        # Paths and matched values are deliberately omitted from diagnostics.
+        if (any(name == x or name.startswith(x + '/') for x in exclusions) if args.commit
+                else any(path.name == PurePosixPath(x).name for x in exclusions)):
+            print('Excluded owner-only file found'); bad += 1
+        unicode_text = True
+        try:
+            text = data.decode('utf-8')
+        except UnicodeDecodeError:
+            text = data.decode('utf-8', errors='replace')
+            unicode_text = False
+        if any(rx.search(name) or rx.search(text) for rx in patterns):
+            print('Forbidden text found')
+            bad += 1
+        if unicode_text and path.suffix.lower() != '.svg' and PHONE.search(text):
+            print('Possible phone number found')
+            bad += 1
+        if path.suffix.lower() in IMAGE_EXT:
+            try:
+                with Image.open(io.BytesIO(data)) as im:
+                    if im.getexif() or any('exif' in k.lower() or 'xmp' in k.lower() for k in im.info):
+                        print('Image contains EXIF/XMP metadata'); bad += 1
+            except (OSError, ValueError, SyntaxError, UnidentifiedImageError):
+                print('Image could not be inspected'); bad += 1
     print('check:scrub', 'FAILED' if bad else f'ok ({len(files)} files)')
     return 1 if bad else 0
+
 
 if __name__ == '__main__':
     sys.exit(main())

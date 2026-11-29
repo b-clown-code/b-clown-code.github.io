@@ -2,11 +2,10 @@
 title: 8-bit pipelined CPU, with a browser lab checked against its Verilog
 summary: An 8-bit Harvard CPU with a custom 16-bit instruction set and a 5-stage pipeline, designed in 2024. The browser lab steps the pipeline cycle by cycle and lets you program the earlier single-cycle version in binary on its switches; both are checked against the original Verilog.
 status: Complete
-order: 2
+order: 1
 area: hardware
 metric: "330 of 330 programs match the RTL cycle for cycle"
 tags: [Verilog, Vivado, Artix-7, Spartan-7, Icarus Verilog, TypeScript]
-repo: https://github.com/b-clown-code/8-bit-verilog-processor
 visual: cpu
 lab: cpu
 claims: [cpu-design, cpu-isa, cpu-boards, cpu-hazards, cpu-sim-rtl-match, cpu-front-panel]
@@ -18,8 +17,8 @@ I designed this CPU in 2024, before my AI-agent work. It is an 8-bit Harvard-arc
 
 The 8-bit CPU lab above runs the design in the browser, in two modes:
 
-- **Pipeline** steps the 5-stage version, from December 2024, one clock at a time.
-- **Front panel** runs the earlier single-cycle version, from November 2024, the way I first tested it: one 16-bit instruction on the switches, one press of the clock button.
+- **Multistage pipelined** steps the 5-stage version, from December 2024, one clock at a time.
+- **Single cycle** runs the earlier single-cycle version, from November 2024, the way I first tested it: one 16-bit instruction on the switches, one press of the clock button.
 
 Neither mode is a re-imagining of the CPU. For each version, a checker runs the original Verilog in Icarus Verilog next to the browser model and compares the two (see [Verification](#verification)). The lab is a simulator rather than an emulator: it models the hardware's internal state, not only the results a program would see.
 
@@ -101,7 +100,7 @@ The RTL is kept as I wrote it, and the lab reproduces it exactly. Each fix is sm
 
 ## Verification
 
-The browser model is a TypeScript translation of the RTL at [the pinned commit](https://github.com/b-clown-code/8-bit-verilog-processor/tree/75f2f7971bfd358b03445c36ee76adcb8b560803). A checker, written by AI coding agents and reviewed by me, does the following:
+The browser model is a TypeScript translation of the RTL at the vendored RTL snapshot. A checker, written by AI coding agents and reviewed by me, does the following:
 
 - Runs the unmodified Verilog in Icarus Verilog. A small testbench zeroes every register and memory byte at start-up, as the FPGA does, and prints 35 internal signals each cycle.
 - Runs the browser model on the same program and compares the two traces line by line, then compares the final data memory.
@@ -128,4 +127,4 @@ The front panel is checked the same way against the single-cycle Verilog (`Top.v
 
 **I designed and built the CPU, its instruction set and the assemblers in 2024, without AI tools.** For the browser lab, I chose to keep the RTL unchanged and I reviewed the results. AI coding agents wrote the browser models, both modes of the lab, the RTL checkers and this page's first draft under my direction ([how I use AI agents](/about/#how-i-use-ai-agents)).
 
-Code: [b-clown-code/8-bit-verilog-processor](https://github.com/b-clown-code/8-bit-verilog-processor). Files checked above, at the pinned commit: [Control.v](https://github.com/b-clown-code/8-bit-verilog-processor/blob/75f2f7971bfd358b03445c36ee76adcb8b560803/Control.v) (stall and forwarding logic), [Registers.v](https://github.com/b-clown-code/8-bit-verilog-processor/blob/75f2f7971bfd358b03445c36ee76adcb8b560803/Registers.v) (register-file bypass) and [Pyssembler.py](https://github.com/b-clown-code/8-bit-verilog-processor/blob/75f2f7971bfd358b03445c36ee76adcb8b560803/Pyssembler.py) (assembler).
+Evidence in the site source under `scripts/cpu-rtl/vendor/` includes `Control.v` for stalls and forwarding, `Registers.v` for register-file bypass and `Pyssembler.py` for the assembler.

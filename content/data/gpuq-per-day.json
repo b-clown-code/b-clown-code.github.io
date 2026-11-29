@@ -5,36 +5,35 @@
  "form": "column",
  "unit": "jobs",
  "title": "Jobs submitted per day",
- "caption": "Arizona dates. Snapshot cutoff 2026-11-16 17:00 (2026-11-17 00:00 UTC), so Nov 16 is a partial day.",
+ "caption": "UTC dates. Snapshot cutoff 2026-11-17 00:00 UTC.",
  "rows": [
   {
    "label": "Nov 10",
-   "value": 55
+   "value": 47
   },
   {
    "label": "Nov 11",
-   "value": 49
+   "value": 34
   },
   {
    "label": "Nov 12",
-   "value": 42
+   "value": 63
   },
   {
    "label": "Nov 13",
-   "value": 87
+   "value": 77
   },
   {
    "label": "Nov 14",
-   "value": 36
+   "value": 28
   },
   {
    "label": "Nov 15",
-   "value": 36
+   "value": 40
   },
   {
    "label": "Nov 16",
-   "value": 20,
-   "note": "partial day"
+   "value": 36
   }
  ]
 }

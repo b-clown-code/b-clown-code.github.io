@@ -42,7 +42,7 @@ I run several research projects at once, with AI coding agents doing all of the 
 
 | Measure | Value |
 |---|---:|
-| Agent wakes, 2026-11-10 00:00 to 2026-11-15 22:00 MST (5.9 days) | 533 |
+| Agent wakes, 2026-11-10 07:00 to 2026-11-16 05:00 UTC (5.9 days) | 533 |
 | GPU-job-completion wakes | 79 |
 | Code | about 7,000 lines of standard-library Python (7,049 in the `labctl` package, counted 2026-11-19) |
 | Tests | 428 test functions (counted 2026-11-19; suite not re-run for this count) |

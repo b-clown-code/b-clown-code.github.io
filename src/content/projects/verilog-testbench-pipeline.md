@@ -1,19 +1,18 @@
 ---
 title: Simulation-checked Verilog testbench generation
-summary: A pipeline that generates Verilog testbenches with a local LLM, keeps only the ones that simulate, and fine-tunes small models on them.
+summary: A local pipeline generates and simulation-filters Verilog testbenches, then fine-tunes small models and measures their held-out simulation success.
 status: In progress
-order: 1
+order: 2
 area: ml
-metric: "559 of 600 held-out designs simulate (stock model: 54 of 600)"
+metric: "559 of 600 held-out simulations passed (stock model: 54 of 600)"
 tags: [Python, Verilog, Icarus Verilog, LoRA, llama.cpp, ROCm]
 visual: pipeline
-repo: https://github.com/b-clown-code/verilog-llm
 claims: [vl-paired-31b, vl-dataset-rows, vl-sim-pass-definition, vl-e4b-vs-stock-e4b, vl-e4b-passes-1-4, vl-best-stock-small, vl-vs-31b, vl-throughput, vl-abc-selection, vl-training-config, vl-verilogeval-negative, vl-distributed, vl-audit, vl-model-sizes]
 ---
 
 ## The problem
 
-Writing a testbench for a hardware module is slow, and a language model's guess at one is only useful if it compiles and runs. I wanted training data where every example had actually run in a simulator, and a small model that could run on one workstation and write testbenches that compile and run in a simulator.
+Writing testbenches for hardware modules takes time. I directed the development of a pipeline to generate them, retain examples that compile and run in a simulator, and use those examples to fine-tune models small enough for one workstation. Held-out evaluations measure simulation success; they do not establish whether the testbenches check the design's behaviour.
 
 ## What was built
 
@@ -31,15 +30,15 @@ Writing a testbench for a hardware module is slow, and a language model's guess 
 
 ## Results
 
-**Simulation success on held-out designs** (the testbench compiled, ran and wrote a waveform; see Limits for what this does not show). Each model got the same designs. E2B and E4B are Google's small Gemma 4 models; "fine-tuned" means trained further on this project's data.
+**Simulation success on held-out designs:** the testbench compiled, ran and wrote a waveform. Each model got the same designs. E2B and E4B are Google's small Gemma 4 models; "fine-tuned" means trained further on this project's data. See Limits for what a pass does not establish.
 
-| Model | File size | Designs passed |
+| Model | File size | Simulation passes |
 |---|---:|---:|
 | Fine-tuned E4B | 5.2 GB | 559 / 600 (93.2%, preliminary) |
 | Stock E4B | 8.7 GB | 54 / 600 (9.0%) |
 | Best stock E2B build on passes 1–2 (UD-IQ3_XXS) | 2.4 GB | 214 / 600 (35.7%) |
 
-Each model's 600 designs are two passes of 300 distinct designs.
+For each model, the 600 simulation attempts span two passes over the same 300 held-out designs.
 
 Over four passes, the fine-tuned E4B scored 1,113 / 1,200 (92.8%, interval 91.1–94.1%).
 
@@ -80,8 +79,4 @@ I directed the project. I set up the hardware and the three worker machines, cho
 
 ## Evidence
 
-The public snapshot holds one results file, at [the pinned commit](https://github.com/b-clown-code/verilog-llm/blob/21ad0d09393700fa85ba45250bfe3efb7f597f43/results/portfolio_2026-10-12/README.md). It lists the two-pass counts for the table above (559 / 600, 54 / 600, 214 / 600), the definition of a simulation pass and the quantization caveat. The coordinator and worker protocol is described in the [pipeline guide](https://github.com/b-clown-code/verilog-llm/blob/21ad0d09393700fa85ba45250bfe3efb7f597f43/docs/guides/pipeline.md). The four-pass, 31B, paired-interval and training-recipe results are not in the public snapshot.
-
-## Code
-
-Public, reviewed snapshot: [b-clown-code/verilog-llm](https://github.com/b-clown-code/verilog-llm) (MIT). Raw data, model weights and the full experiment history stay private.
+The two-pass results and the simulation pass rule are in the results above. See the [verification notes](/verification/#audit) for the audit of their underlying evaluator records. The diagram under [What was built](#what-was-built) shows how the coordinator and workers exchange jobs.

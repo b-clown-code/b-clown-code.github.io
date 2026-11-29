@@ -1,6 +1,6 @@
 ---
 title: gpuq — a GPU job scheduler for a shared workstation
-summary: A queue that runs every GPU job on two shared cards as a resource-limited systemd unit, with approval rules, budgets and reboot recovery.
+summary: A shared-workstation GPU queue with resource limits, approval rules, budgets and reboot recovery, measured over its first week of use.
 status: Complete
 order: 4
 area: infrastructure
@@ -13,7 +13,7 @@ claims: [gpuq-policy, gpuq-jobs, gpuq-size, gpuq-cooperative, gpuq-jobs-per-day,
 
 ## The problem
 
-One workstation, two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti), and several automated agents and people who all want them. Before gpuq, jobs collided over GPU memory, a reboot silently dropped running work, and nothing stopped a long job from starting without review.
+Several people and automated agents share one workstation with two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti). Jobs collided over GPU memory, reboots dropped running work, and long jobs could start without review. I directed the development of gpuq to coordinate that work with resource limits, approval rules and recovery. Its first-week records show how it was used, not whether it prevented every collision.
 
 ## What was built
 
@@ -37,6 +37,8 @@ One workstation, two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti), and several 
 
 ## Results
 
+In its first week, gpuq scheduled 325 jobs and recorded about 98 hours of GPU time in finished run intervals. The outcomes describe that snapshot of use.
+
 | Measure | Value |
 |---|---:|
 | Jobs scheduled, 2026-11-10 to 2026-11-16 | 325 |
@@ -45,7 +47,7 @@ One workstation, two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti), and several 
 | Cancelled | 32 |
 | Timed out | 4 |
 | Interrupted by reboot | 3 |
-| GPU run time | about 98 hours |
+| GPU time in finished run intervals | about 98 hours |
 
 <figure data-chart="gpuq-outcomes"></figure>
 
@@ -57,7 +59,7 @@ Codebase: about 4,950 lines of Python and 145 test functions, counted 2026-11-19
 
 - **Single host.** gpuq schedules one machine, not a cluster.
 - **Cooperative approvals.** Any process running as the lab user could bypass the queue. I chose this to avoid root-owned tooling. It is a trust boundary, not a security boundary.
-- **Snapshot numbers.** The job counts above come from the first week of operation, up to 2026-11-16 17:00 Arizona time (2026-11-17 00:00 UTC). The 12 jobs still queued or running at that moment are not in the outcome counts.
+- **Snapshot numbers.** The job counts above come from the first week of operation, before 2026-11-17 00:00 UTC. The 12 jobs still queued or running at that moment are not in the outcome counts.
 
 ## Who did what
 

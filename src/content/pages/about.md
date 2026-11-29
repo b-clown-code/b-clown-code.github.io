@@ -5,7 +5,7 @@ claims: [lab-hardware, cpu-boards]
 
 # About
 
-I'm finishing a B.S.E. in Computer Systems Engineering at Arizona State University (December 2026). Relevant coursework: computer architecture, operating systems, digital design, embedded systems, computer networks.
+I build and evaluate systems spanning machine learning, hardware, and verification.
 
 ## The lab
 
@@ -21,12 +21,8 @@ I direct AI coding agents (Claude and Codex) and check their work. They wrote al
 
 ## Earlier projects
 
-Before the lab, I built hardware projects by hand: the [8-bit pipelined CPU](/projects/8-bit-pipelined-cpu/), an FPGA timer with VGA output, an Arduino game and a Game Boy cartridge written in C. They are on my [previous portfolio](https://sites.google.com/view/brandon-oldportfolio/home).
+Before the lab, I built hardware projects by hand: the [8-bit pipelined CPU](/projects/8-bit-pipelined-cpu/), an FPGA timer with VGA output, an Arduino game and a Game Boy cartridge written in C.
 
 ## Tools
 
 Python, C, C++, Verilog/SystemVerilog, SQL, Bash · PyTorch, ROCm, CUDA, llama.cpp, vLLM, LoRA fine-tuning · Vivado, Icarus Verilog, PYNQ · Linux, systemd, SQLite, Git, Docker/Podman
-
-## Contact
-
-[Email](mailto:brandontreglown@gmail.com) · [GitHub](https://github.com/b-clown-code) · [LinkedIn](https://www.linkedin.com/in/brandon-treglown-443910202/)

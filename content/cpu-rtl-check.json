@@ -1,5 +1,5 @@
 {
- "rtl": "b-clown-code/8-bit-verilog-processor@75f2f7971bfd358b03445c36ee76adcb8b560803",
+ "rtl": "scripts/cpu-rtl/vendor@75f2f7971bfd358b03445c36ee76adcb8b560803",
  "simulator": "Icarus Verilog 14.0 (devel) (s20260301-428-ga079347a8)",
  "seed": 20261119,
  "programs": 330,

@@ -1,4 +1,4 @@
-// Instruction set of the 8-bit pipelined CPU (b-clown-code/8-bit-verilog-processor @ 75f2f79).
+// Instruction set of the 8-bit pipelined CPU (vendored RTL @ 75f2f79).
 // 16-bit words: funct[15:11] RT[10:8] imm[7:0], with RA[5:3] RB[2:0] overlapping the immediate.
 // Pure functions, no DOM: shared by the browser lab and scripts/check_cpu.mjs.
 

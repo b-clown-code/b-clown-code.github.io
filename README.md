@@ -1,4 +1,4 @@
-# Portfolio website
+# Systems and ML Portfolio
 
 A static portfolio site (Astro, plain HTML/CSS, no client framework, no analytics, no external fonts or scripts). Client-side JavaScript is vanilla TypeScript bundled by Astro, with no third-party code, and is used only by the CPU lab (`src/scripts/cpu-lab.ts` and `src/scripts/front-panel.ts`), the home-page pipeline teaser, the projects filter tabs and the research library (`src/scripts/research-lib.ts`: topic graph, catalog filter, keyword search); every page still reads correctly without it. It presents a few engineering projects together with their caveats, and a page on how results are verified.
 
@@ -42,7 +42,7 @@ Warm charcoal and cream with three tonal surfaces (`--bg-canvas`, `--bg-card`, `
 `content/claims.yaml` is the source of truth. Each page lists the claim ids it relies on in its `claims` frontmatter, and every number in the page text must appear in one of those claims.
 
 - `npm run check:claims`: numbers on each page are backed by that page's claims (structural exceptions in `scripts/claims-allowlist.txt`).
-- `npm run check:scrub`: `dist/` contains no private hostnames, paths, addresses or names, and no JPEG has EXIF.
+- `npm run check:scrub`: check `dist/` for private strings, owner-only filenames, and JPEG/PNG EXIF or XMP metadata. Run `python3 scripts/check_scrub.py --commit HEAD` to scan an exact commit tree instead; source files may intentionally contain patterns that the check flags.
 - `npm run check:links`: internal links and anchors resolve; external links are on an allowlist.
 - `npm run check:cpu` (local only; needs `iverilog`, `vvp`, `python3`): the CPU lab's model and assembler match the CPU's Verilog cycle for cycle; writes `content/cpu-rtl-check.json`. See `scripts/cpu-rtl/README.md`.
 - `npm run check:panel`: tests for the CPU lab's front-panel (single-cycle switch mode) model, `src/lib/cpu/single.ts`. Part of `npm run check`.
@@ -54,4 +54,4 @@ Warm charcoal and cream with three tonal surfaces (`--bg-canvas`, `--bg-card`, `
 
 ## ancientGPT live demo (in progress)
 
-A browser chat demo of the lab's ancientGPT model is in progress and not in this repo. The project page carries an in-progress note. It will be added once the model is trained, evaluated and its weights licence is chosen.
+A V10-only ancientGPT model has been trained, chat-tuned and exported for the browser as an unpublished prototype. Its weights are not published. The project page describes its evaluation and limits.

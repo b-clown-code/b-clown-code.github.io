@@ -1,31 +1,27 @@
 ---
-title: Brandon Treglown
-description: A personal research lab exploring machine learning, hardware, and the questions that arise along the way.
+title: Systems and ML Portfolio
+description: An interactive 8-bit CPU lab and engineering projects in machine learning, infrastructure, and verification.
 claims: [vl-e4b-vs-stock-e4b, vl-sim-pass-definition, vl-model-sizes, cpu-sim-rtl-match, gpuq-jobs]
 ---
 
-# Brandon Treglown
+# Systems and ML Portfolio
 
-Computer Systems Engineering, Arizona State University (B.S.E., December 2026).
+Engineering projects in machine learning, hardware, and verification.
 
 This is my personal research lab, where I work with AI assistants to build the code behind my machine-learning and hardware projects. I follow questions that interest me, look closely at the results, and explore new ways forward when an experiment or development path doesn't work out.
 
 ## Selected work
 
-**Simulation-checked Verilog testbench generation.** A pipeline that has a local language model write testbenches, compiles and simulates every one in Icarus Verilog, and trains on the ones that run. A fine-tuned 5 GB model's testbenches ran successfully on 559 of 600 held-out designs (preliminary result), against 54 of 600 for the stock model of the same size.
-*Caveat: "ran" means the simulator exited cleanly and produced a waveform, not that the testbench fully checks the design.*
-[Project →](/projects/verilog-testbench-pipeline/)
-
-**8-bit pipelined CPU, with a browser lab checked against its Verilog.** An 8-bit CPU with a custom instruction set and a 5-stage pipeline, built by hand in 2024 without AI tools. A browser lab steps it cycle by cycle, and 330 of 330 programs match the RTL cycle for cycle.
-*Caveat: the lab models the CPU core only; switches, buttons, the seven-segment driver and the Boolean Board's data bus are not simulated.*
+**8-bit pipelined CPU, with a browser lab checked against its Verilog.** I designed the CPU and its instruction set in 2024. Step the 5-stage pipeline one cycle at a time or program the earlier single-cycle design with virtual switches.
+*The pipeline mode models the processor core. Switches and the display are available in the single-cycle mode.*
 [Project →](/projects/8-bit-pipelined-cpu/)
 
-**GPU job scheduler.** A queue for a shared two-GPU workstation with resource limits, approval rules and reboot recovery. It has scheduled 325 jobs in its first week.
-*Caveat: single host; approvals are cooperative, not enforced.*
+**Simulation-checked Verilog testbench generation.** The pipeline generates testbenches with a local language model and uses Icarus Verilog to screen training examples. Across two runs on the same held-out designs, the fine-tuned model passed 559 of 600 simulations and the stock model passed 54.
+*A pass requires a clean exit and a nonempty waveform. Functional coverage remains unmeasured, and the models use different quantization recipes.*
+[Project →](/projects/verilog-testbench-pipeline/)
+
+**GPU job scheduler.** A queue for a shared two-GPU workstation with per-job resource limits, approvals, and reboot recovery. The first week’s snapshot recorded 325 submissions.
+*Approvals are cooperative. They depend on users and agents submitting jobs through the queue.*
 [Project →](/projects/gpu-scheduler/)
 
 [All projects](/projects/) · [How I verify results](/verification/) · [Research notebook](/notebook/)
-
-## Contact
-
-[Email](mailto:brandontreglown@gmail.com) · [GitHub](https://github.com/b-clown-code) · [LinkedIn](https://www.linkedin.com/in/brandon-treglown-443910202/)
