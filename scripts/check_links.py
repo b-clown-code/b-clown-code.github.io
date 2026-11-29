@@ -11,12 +11,6 @@ BASE = os.environ.get('BASE_PATH') or '/'
 BASE = ('/' + BASE.strip('/') + '/') if BASE.strip('/') else '/'
 
 EXT_PREFIXES = [
-    'https://github.com/b-clown-code/verilog-llm',
-    'https://github.com/b-clown-code/ancient-text-research',
-    'https://github.com/b-clown-code/8-bit-verilog-processor',
-    'https://github.com/b-clown-code',
-    'https://www.linkedin.com/in/profile-removed',
-    'https://b-clown-code.github.io',
     # research library: paper identifiers only
     'https://arxiv.org/abs',
     'https://doi.org',

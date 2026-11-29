@@ -40,6 +40,9 @@ const ops: [string, string, string][] = [
     </div>
 
     <div class="fp-bank">
+      <div class="fp-bitrow" aria-hidden="true">
+        {bits.map((b) => <span class="bn" style={`grid-column:${col(b)}`}>{b}</span>)}
+      </div>
       <div class="fp-ledrow" aria-hidden="true" data-fp-ledrow>
         {bits.map((b) => <span class="ld" data-ld={b} style={`grid-column:${col(b)}`}></span>)}
       </div>
@@ -51,9 +54,31 @@ const ops: [string, string, string][] = [
         ))}
       </div>
       <div class="fp-tape" aria-hidden="true">
-        {bits.map((b) => <span class="tk" style={`grid-column:${col(b)}`}></span>)}
-        <span class="tp-op">OP</span><span class="tp-alu">ALU</span><span class="tp-rt">RT</span><span class="tp-ra">RA</span><span class="tp-rb">RB</span>
-        <span class="tp-funct">FUNCT</span><span class="tp-imm">IMMED</span>
+        <div class="tp-grp tp-op">
+          <span class="tp-dots"><i></i><i></i></span>
+          <span class="tp-lbl">OP</span>
+        </div>
+        <div class="tp-grp tp-alu">
+          <span class="tp-dots"><i></i><i></i><i></i></span>
+          <span class="tp-lbl">ALU</span>
+        </div>
+        <div class="tp-grp tp-rt">
+          <span class="tp-dots"><i></i><i></i><i></i></span>
+          <span class="tp-lbl">RT</span>
+        </div>
+        <div class="tp-grp tp-hi">
+          <span class="tp-dots"><i></i><i></i></span>
+        </div>
+        <div class="tp-grp tp-ra">
+          <span class="tp-dots"><i></i><i></i><i></i></span>
+          <span class="tp-lbl">RA</span>
+        </div>
+        <div class="tp-grp tp-rb">
+          <span class="tp-dots"><i></i><i></i><i></i></span>
+          <span class="tp-lbl">RB</span>
+        </div>
+        <div class="tp-span tp-funct"><span>FUNCT</span></div>
+        <div class="tp-span tp-imm"><span>IMMED</span></div>
       </div>
     </div>
 
@@ -78,6 +103,10 @@ const ops: [string, string, string][] = [
     <section class="pane" aria-labelledby="fp-st-h">
       <h3 id="fp-st-h">Registers</h3>
       <ol class="regs" data-fp-regs></ol>
+      <div class="fp-mem-wrap">
+        <p class="pl">Data memory <span class="pl-n">(non-zero bytes)</span></p>
+        <ul class="fp-mem" data-fp-mem></ul>
+      </div>
       <div class="pane-head"><p class="pl">Printout</p><p class="pl-n" data-fp-count>0 presses</p></div>
       <ol class="fp-log" data-fp-log aria-live="polite"></ol>
     </section>
@@ -86,9 +115,9 @@ const ops: [string, string, string][] = [
       <p class="fp-fmt"><span class="c-f">funct 15:11</span> <span class="c-t">RT 10:8</span> <span class="c-i">imm 7:0</span>, with <span class="c-a">RA 5:3</span> and <span class="c-b">RB 2:0</span> inside the immediate.</p>
       <table class="fp-ops">
         <thead><tr><th>Op</th><th>funct</th><th>Effect</th></tr></thead>
-        <tbody>{ops.map(([m, f, e]) => <tr><td>{m}</td><td class="c-f">{f}</td><td>{e}</td></tr>)}</tbody>
+        <tbody>{ops.map(([m, f, e]) => <tr data-fp-funct={f} title={`Click to set funct switches to ${f} (${m})`}><td>{m}</td><td class="c-f">{f}</td><td>{e}</td></tr>)}</tbody>
       </table>
-      <p class="pl-n">LINK 10010, JUMP 10011 and BEQ 10100 have no effect in switch mode.</p>
+      <p class="pl-n">Click any opcode row to set its funct switches. LINK 10010, JUMP 10011 and BEQ 10100 have no effect in switch mode.</p>
     </section>
   </div>
 </div>

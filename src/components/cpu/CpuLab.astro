@@ -21,7 +21,7 @@ const bars = [
 const wires: [string, string][] = [
   ['pc-imem', 'M90,198 H110'],
   ['imem-ifid', 'M180,198 H192'],
-  ['pc-inc', 'M60,170 V150 H150 V150'],
+  ['pc-inc', 'M54,170 V142 H88 V156 H72 V170'],
   ['ifid-dec', 'M204,103 H222'],
   ['ifid-rf', 'M204,214 H242'],
   ['dec-idex', 'M382,103 H402'],
@@ -91,22 +91,25 @@ const wires: [string, string][] = [
         <div><dt>Retired</dt><dd data-o="retired">0</dd></div>
         <div><dt>CPI</dt><dd data-o="cpi">–</dd></div>
         <div><dt>PC</dt><dd data-o="pc">00</dd></div>
+        <div><dt>Jumps</dt><dd data-o="jcnt">0</dd></div>
       </dl>
       <div class="leds" aria-hidden="true">
         <span class="led led-g" data-led="run"><i></i>Run</span>
         <span class="led led-y" data-led="stall"><i></i>Stall</span>
         <span class="led led-r" data-led="flush"><i></i>Flush</span>
+        <span class="led led-b" data-led="done"><i></i>Done</span>
       </div>
     </div>
 
     <div class="dp-wrap">
-      <svg class="dp" viewBox="0 0 1000 420" role="img" aria-labelledby="dp-t" data-dp>
+      <svg class="dp" viewBox="0 -20 1000 440" role="img" aria-labelledby="dp-t" data-dp>
         <title id="dp-t">Datapath of the 5-stage pipeline: fetch, decode, execute, memory and write-back, with the pipeline registers between them, forwarding paths into the ALU, the hazard unit and the branch path back to the program counter.</title>
         <defs>
           <marker id="dp-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" class="ah" /></marker>
         </defs>
         {stages.map((s) => (
           <g class="slot" data-slot={s.id}>
+            <text x={s.x} y="-3" class="stage-hdr">{s.name} · {s.full}</text>
             <rect x={s.x - 82} y="12" width="164" height="32" rx="9" />
             <text x={s.x} y="33" class="slot-t" data-slot-t={s.id}></text>
           </g>
@@ -122,7 +125,7 @@ const wires: [string, string][] = [
         <!-- IF -->
         <g class="blk" data-blk="pc"><rect x="30" y="170" width="60" height="56" rx="6" /><text x="60" y="191" class="blk-t">PC</text><text x="60" y="213" class="v" data-v="pc"></text></g>
         <g class="blk" data-blk="imem"><rect x="110" y="150" width="70" height="96" rx="6" /><text x="145" y="172" class="blk-t">IMEM</text><text x="145" y="198" class="v sm" data-v="instr"></text><text x="145" y="216" class="v xs" data-v="instr-b"></text></g>
-        <text x="150" y="146" class="v xs" text-anchor="middle" data-v="pcnext"></text>
+        <text x="72" y="135" class="v xs" text-anchor="middle" data-v="pcnext"></text>
         <!-- ID -->
         <g class="blk" data-blk="dec"><rect x="222" y="74" width="160" height="58" rx="6" /><text x="302" y="96" class="blk-t">Decode / control</text><text x="302" y="118" class="v sm" data-v="dec"></text></g>
         <g class="blk" data-blk="rf"><rect x="242" y="160" width="120" height="140" rx="6" /><text x="302" y="182" class="blk-t">Registers</text><text x="302" y="210" class="v sm" data-v="ra"></text><text x="302" y="236" class="v sm" data-v="rb"></text><text x="302" y="262" class="v xs" data-v="rfbyp"></text><text x="302" y="286" class="v xs" data-v="rfw"></text></g>
@@ -132,7 +135,7 @@ const wires: [string, string][] = [
         <g class="blk mux" data-blk="mux-b"><path d="M440,240 L468,248 L468,276 L440,284 Z" /><text x="454" y="266" class="v xs">B</text></g>
         <g class="blk alu" data-blk="alu"><path d="M500,170 L570,200 L570,264 L500,294 L500,248 L514,232 L500,216 Z" /><text x="540" y="226" class="blk-t">ALU</text><text x="540" y="246" class="v sm" data-v="alu"></text></g>
         <text x="484" y="196" class="v xs" text-anchor="middle" data-v="alu-a"></text>
-        <text x="484" y="300" class="v xs" text-anchor="middle" data-v="alu-b"></text>
+        <text x="484" y="278" class="v xs" text-anchor="middle" data-v="alu-b"></text>
         <text x="540" y="318" class="v xs" text-anchor="middle" data-v="aluop"></text>
         <!-- MEM -->
         <g class="blk" data-blk="br"><rect x="660" y="74" width="120" height="50" rx="6" /><text x="720" y="94" class="blk-t">Branch unit</text><text x="720" y="114" class="v xs" data-v="br"></text></g>

@@ -118,13 +118,19 @@ export function mountLab(root: HTMLElement) {
     const op = s.ifid.funct >> 3;
 
     // readout
+    const halted = isHalted(s);
     $('[data-o="cycle"]').textContent = String(s.cycle);
     $('[data-o="retired"]').textContent = String(ret[cur]);
     $('[data-o="cpi"]').textContent = ret[cur] ? (s.cycle / ret[cur]).toFixed(2) : '–';
     $('[data-o="pc"]').textContent = num(s.pc);
+    $('[data-o="jcnt"]').textContent = String(s.jumpCount);
     led('run', timer !== null);
     led('stall', !!g.stall);
     led('flush', !!g.jumpClear || !!g.branch);
+    led('done', halted);
+    $<HTMLButtonElement>('[data-act="step"]').disabled = halted;
+    $<HTMLButtonElement>('[data-act="end"]').disabled = halted;
+    $<HTMLButtonElement>('[data-act="back"]').disabled = cur === 0;
 
     // values on the datapath
     setV('pc', numL(s.pc));

@@ -1,4 +1,4 @@
-// Cycle-level model of the 8-bit pipelined CPU (b-clown-code/8-bit-verilog-processor @ 75f2f79, Control.v).
+// Cycle-level model of the 8-bit pipelined CPU (vendored RTL @ 75f2f79, Control.v).
 // step() evaluates the combinational logic of one clock cycle in the order the RTL settles, then commits the
 // rising edge. Every RTL quirk is kept on purpose, because the model is checked against Icarus Verilog cycle by
 // cycle (scripts/check_cpu.mjs):

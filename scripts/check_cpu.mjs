@@ -152,7 +152,7 @@ if (!ONLY && !failed.length) {
     cycles: x.cycles, retired: x.final.retired, regs: x.final.regs, mem: Object.fromEntries(x.final.mem.map((v, i) => [i, v]).filter(([, v]) => v)),
   }]));
   fs.writeFileSync(path.join(ROOT, 'content/cpu-rtl-check.json'), JSON.stringify({
-    rtl: 'b-clown-code/8-bit-verilog-processor@75f2f7971bfd358b03445c36ee76adcb8b560803',
+    rtl: 'scripts/cpu-rtl/vendor@75f2f7971bfd358b03445c36ee76adcb8b560803',
     simulator: 'Icarus Verilog ' + execFileSync('iverilog', ['-V'], { encoding: 'utf8' }).split('\n')[0].replace(/^Icarus Verilog version /, ''),
     seed: SEED, programs: runs.length, directed: directed.length, fuzz: runs.length - directed.length,
     cycles_compared: cycles, mismatches: 0, assembler_parity_programs: pyChecked, directed_final_state: finals,
