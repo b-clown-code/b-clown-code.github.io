@@ -75,20 +75,17 @@ main.g { padding-bottom: 0; }
 @media (max-width: 499px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .more a { color: var(--acc); }
 
-/* hero: faint engineering dot grid behind the lead and intro */
-.hero { position: relative; isolation: isolate; }
+/* hero: faint engineering dot grid behind a compact, left-aligned intro */
+.hero { position: relative; isolation: isolate; padding: clamp(32px, 5vw, 56px) 0 clamp(32px, 5vw, 52px); }
 .hero::before {
   content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--gut) * -1); pointer-events: none;
   background-image: radial-gradient(var(--dot) 1px, transparent 1.4px); background-size: 22px 22px; background-position: 0 6px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
-.lead { font-size: clamp(36px, 5vw, 58px); line-height: 1.04; letter-spacing: -.025em; margin: clamp(48px, 9vw, 112px) 0 clamp(40px, 6vw, 72px); max-width: 24em; }
+.hero-kicker { font: 500 12px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acc); margin-bottom: 12px; }
+.lead { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06; letter-spacing: -.028em; margin: 0 0 16px; max-width: 22em; }
+.hero-copy { font-size: clamp(16.5px, 1.4vw, 18.5px); line-height: 1.55; color: var(--sec); max-width: 58ch; }
 .ph { font-size: clamp(40px, 6vw, 64px); line-height: 1; letter-spacing: -.03em; margin: clamp(40px, 7vw, 88px) 0 clamp(32px, 5vw, 56px); }
-.intro { display: grid; gap: 20px; grid-template-columns: repeat(12, 1fr); column-gap: 24px; margin: clamp(48px, 9vw, 112px) 0 clamp(56px, 8vw, 104px); }
-.intro p { grid-column: 1/-1; }
-.intro .intro-copy { font-size: clamp(21px, 2.3vw, 27px); line-height: 1.45; }
-.intro .sec { color: var(--sec); font: 400 13px/1.55 var(--mono); }
-@media (min-width: 900px) { .intro p { grid-column: 5/12; } .intro .sec { grid-row: 2; } }
 .work h2 { font: 500 13px/1 var(--mono); letter-spacing: .02em; color: var(--sec); padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 .more { display: flex; gap: 8px 28px; flex-wrap: wrap; margin-top: 28px; font-family: var(--mono); font-size: 14px; }
 .more a, .arrow-link { text-decoration: none; }
@@ -130,6 +127,7 @@ main.g { padding-bottom: 0; }
 .cv { margin-top: auto; padding: 2px 0 2px 12px; border-left: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); color: var(--sec); font-size: 13.5px; line-height: 1.5; max-width: 40em; }
 .cv-l { display: block; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
 .c-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.c-side:not(:has(.vis)) { justify-content: center; }
 .vis { margin: 0; background: var(--bg-inset); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .vis-cap { margin: 0; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--sec); font: 400 11.5px/1.4 var(--mono); }
 .stat { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color: var(--sec); font-variant-numeric: tabular-nums lining-nums; }
@@ -369,8 +367,8 @@ figure[data-chart] details.cn-table { border: 0; margin: 16px 0 0; padding: 0; }
 /* gentle reveal as sections enter the viewport (CSS scroll timeline; no JS, nothing hidden where unsupported) */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .card, .band-in, .prose > h2, .audit { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
-    @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+    .card, .band-in, .prose > h2, .audit { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 15%; }
+    @keyframes rise { from { opacity: .25; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   }
 }
 

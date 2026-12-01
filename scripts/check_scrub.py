@@ -17,6 +17,9 @@ PHONE = re.compile(r'(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!
 IMAGE_EXT = {'.jpg', '.jpeg', '.png'}
 
 
+LEXICON_SHARD = re.compile(r'(?:^|/)v10/lex/(?:lat|grc)/[^/]+\.json$')
+
+
 def private_patterns():
     substrings = []
     words = []
@@ -29,9 +32,9 @@ def private_patterns():
                 words.append(line[5:])
             else:
                 substrings.append(line)
-    patterns = BUILTIN + [re.escape(s) for s in substrings if s]
-    patterns += [r'\b' + re.escape(w) + r'\b' for w in words if w]
-    return [re.compile(pattern, re.I) for pattern in patterns]
+    strict = [re.compile(p, re.I) for p in BUILTIN + [re.escape(s) for s in substrings if s]]
+    word_only = [re.compile(r'\b' + re.escape(w) + r'\b', re.I) for w in words if w]
+    return strict, word_only
 
 
 def private_exclusions():
@@ -87,7 +90,7 @@ def main():
         print('check:scrub FAILED: unable to read exclusions or requested input')
         return 1
 
-    patterns = private_patterns()
+    strict_patterns, word_patterns = private_patterns()
     bad = 0
     for name, data in files:
         path = PurePosixPath(name)
@@ -101,7 +104,9 @@ def main():
         except UnicodeDecodeError:
             text = data.decode('utf-8', errors='replace')
             unicode_text = False
-        if any(rx.search(name) or rx.search(text) for rx in patterns):
+        # Classical Latin/Greek dictionary shards legitimately contain ordinary headwords and glosses.
+        active = strict_patterns if LEXICON_SHARD.search(name) else (strict_patterns + word_patterns)
+        if any(rx.search(name) or rx.search(text) for rx in active):
             print('Forbidden text found')
             bad += 1
         if unicode_text and path.suffix.lower() != '.svg' and PHONE.search(text):

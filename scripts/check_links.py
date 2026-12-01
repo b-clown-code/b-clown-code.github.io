@@ -14,6 +14,11 @@ EXT_PREFIXES = [
     # research library: paper identifiers only
     'https://arxiv.org/abs',
     'https://doi.org',
+    # published Hugging Face collection & Perseus LSJ CC BY-SA 4.0 attribution
+    'https://huggingface.co/bclownin',
+    'https://huggingface.co/collections/bclownin',
+    'https://huggingface.co/datasets/bclownin',
+    'https://creativecommons.org/licenses/by-sa/4.0',
 ]
 
 class P(HTMLParser):

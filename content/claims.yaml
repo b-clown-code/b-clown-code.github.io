@@ -297,16 +297,24 @@
 
 # ---------------------------------------------------------------- Ancient-language corpus
 - id: corpus-v10
-  text: "Frozen, unpublished V10 candidate r5: 481,670 rows, 46.2M words, 91.2M tokens (46,224,122 words and 91,189,888 tokens)."
-  source: "ancient-corpus:research/clean-data-hunt-v1/v10-freeze-r5/FREEZE.md:5-6"
+  text: "Frozen rights-checked V10 corpus r5: 481,670 rows, 46.2M words, 91.2M tokens (46,224,122 words and 91,189,888 tokens). Trained from-scratch 201.8M-parameter (201,768,456) QualityDecoder + Engram model (24 layers: 18 local sliding-window + 6 global, 32,768 BPE vocab, 2,048 context) achieving 1.4979 (1.498) bits per character pooled across 6,827 held-out test documents; weights published under Apache-2.0 while mixed-licence source texts are not redistributed."
+  source: "ancient-corpus:research/clean-data-hunt-v1/v10-freeze-r5/FREEZE.md:5-6; bclownin/ancient-corpus-v10 README.md & COLLECTION_MANIFEST.json"
   status: verified
+  checked: 2026-12-01
 
 - id: corpus-v10-browser
-  text: "A V10-only chat-tuned model was exported for the browser as an unpublished prototype. Sampled replies included plausible Latin and Greek prose."
-  source: "rdna4-training-lab:research/v10-sft-chat-v1/RESULT.md:24-39; rdna4-training-lab:lab/STATUS.md:583-591"
-  caveat: "The small hand-read prompt set showed repetition and replies that rarely answered the question."
+  text: "V10 Run-2 chat model (~202M parameters, 201.8M) exported to ONNX for client-side WebGPU and single-threaded WASM inference: q4_b16_asym (340 MB default) and q8 (401 MB), 2,048-token context, 256-token reply cap, 3 recorded transcripts. Under shipping sample_rp decoding, 74 of 75 test replies matched the prompt language (Greek 29 of 30, Latin 45 of 45) and 26 of 75 hit the 256-token cap (49 of 75 stopped on EOS). Measured decode speed on q4_b16_asym: 6.4 to 6.8 tokens/s on R9700 WebGPU, 4.2 to 4.6 tokens/s on RTX 4060 Ti WebGPU, and 2.1 tokens/s on 1-thread WASM."
+  source: "v10-chat-handoff-bundle-v1/PORTING.md; bclownin/ancient-corpus-v10/onnx-webgpu/README.md"
+  caveat: "Generates register-matched ancient prose rather than reliable factual question answering; English output in the browser demo is a word-by-word dictionary gist, not a translation."
   status: verified-caveated
-  checked: 2026-11-26
+  checked: 2026-12-01
+
+- id: ancient-translators
+  text: "Published 6-repository Apache-2.0 Hugging Face collection: LoRA translation adapters trained on mix-v5 (74,952 parallel rows) for Granite 4.2 3B (FT1b, plus rank-32 B-3B Akkadian CPT+SFT variant), Granite 4.2 8B (FT2-G8: 46.26 chrF2 on CE1 akk-en across 300 items, 37.52 on CE1 egy-de across 300 items), and Gemma 4 12B (FT2-G12: 54.55 chrF2 on CE1 grc-en across 44 items, 42.72 on CE1b grc-en across 50 items, 32.15 on CE1b lat-en across 52 items, 43.98 hits-excluded akk-en across 258 items), vs stock Gemma 4 31B zero-shot (24.5 akk-en, 25.3 egy-de, 44.0 CE1b grc-en, 33.0 CE1b lat-en), alongside the standalone evaluation harness (300 Public Domain held-out Bible verses) and technical report."
+  source: "bclownin/ancient-corpus-technical-report README.md & COLLECTION_MANIFEST.json; bclownin/ancient-translator-eval"
+  caveat: "Raw CE1/CE1b scholarly pairs are omitted from redistribution; classical literary CE1b fine-tunes remain slightly below stock Gemma 4 31B (-1.3 grc-en, -0.9 lat-en)."
+  status: verified-caveated
+  checked: 2026-12-01
 
 - id: corpus-v9
   text: "V9 corpus (earlier internal research, not a release): 745.2M training and 24.0M validation tokens, split by text family, validated 27/27 acceptance checks, hash-pinned manifest. Since 2026-11-18 it is internal-research-only; comparison with the rights-pass clean total suggests roughly 90% of V9 words fail the public-release rights gate."

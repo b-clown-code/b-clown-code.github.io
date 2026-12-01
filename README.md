@@ -52,6 +52,6 @@ Warm charcoal and cream with three tonal surfaces (`--bg-canvas`, `--bg-card`, `
 
 `.github/workflows/deploy.yml` builds, runs the checks and deploys with the official Pages actions. It runs on every push to `main` and can also be started by hand. Set the repo variable `BASE_PATH` if the site is not served from the root.
 
-## ancientGPT live demo (in progress)
+## ancientGPT live demo
 
-A V10-only ancientGPT model has been trained, chat-tuned and exported for the browser as an unpublished prototype. Its weights are not published. The project page describes its evaluation and limits.
+`public/v10/` serves the client-side ancientGPT V10 WebGPU/WASM chat and dictionary-gloss demo (`/v10/`), loading quantized ONNX weights on demand from [`bclownin/ancient-corpus-v10`](https://huggingface.co/bclownin/ancient-corpus-v10) alongside three recorded transcripts for visitors who do not download the 340 MB model.

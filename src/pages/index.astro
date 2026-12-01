@@ -24,11 +24,9 @@ const more = [...(blocks.find((b) => b.startsWith('[All')) ?? '').matchAll(/\[([
 ---
 <Base title={entry.data.title} description={entry.data.description}>
   <div class="hero">
-    <h1 class="visually-hidden">{entry.data.title}</h1>
-    <div class="intro">
-      <p class="intro-copy">{leadPara}</p>
-      <p class="sec">{intro}</p>
-    </div>
+    <p class="hero-kicker">Personal research lab</p>
+    <h1 class="lead">{intro}</h1>
+    <p class="hero-copy">{leadPara}</p>
   </div>
   <section class="band band-home" aria-labelledby="lab-band">
     <div class="band-in">
