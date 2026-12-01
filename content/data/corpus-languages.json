@@ -1,60 +1,60 @@
 {
  "claims": [
-  "corpus-v9-languages"
+  "corpus-v10-languages"
  ],
  "form": "bar",
  "unit": "tokens",
  "scale": "millions",
- "title": "V9 training tokens by language",
- "caption": "Latin is about 85% of the release. Values are printed beside each bar because the smaller languages are too short to read off the axis.",
+ "title": "V10 r5 corpus tokens by language",
+ "caption": "Latin is about 54% of the 91.2M-token frozen V10 r5 corpus (12 languages). Values are printed beside each bar because the smaller languages are too short to read off the axis.",
  "rows": [
   {
    "label": "Latin",
-   "value": 632855102
+   "value": 49164827
   },
   {
    "label": "Ancient Greek",
-   "value": 70061790
-  },
-  {
-   "label": "Sanskrit",
-   "value": 30957993
+   "value": 21047624
   },
   {
    "label": "Syriac",
-   "value": 6231483
+   "value": 8057147
   },
   {
    "label": "Akkadian",
-   "value": 2198070
+   "value": 7566420
+  },
+  {
+   "label": "Old Norse",
+   "value": 1944990
   },
   {
    "label": "Egyptian",
-   "value": 1194570
-  },
-  {
-   "label": "Sumerian",
-   "value": 601617
-  },
-  {
-   "label": "Arabic",
-   "value": 563677
+   "value": 1728431
   },
   {
    "label": "Coptic",
-   "value": 346220
+   "value": 835413
   },
   {
-   "label": "Tibetan",
-   "value": 101316
+   "label": "Sanskrit",
+   "value": 700754
   },
   {
-   "label": "K'iche'",
-   "value": 53560
+   "label": "Sumerian",
+   "value": 136533
   },
   {
-   "label": "Tamil",
-   "value": 46970
+   "label": "Arabic",
+   "value": 4761
+  },
+  {
+   "label": "Aramaic",
+   "value": 1524
+  },
+  {
+   "label": "Hittite",
+   "value": 1464
   }
  ]
 }

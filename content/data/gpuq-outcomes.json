@@ -4,32 +4,32 @@
  ],
  "form": "bar",
  "unit": "jobs",
- "title": "How the 325 jobs ended",
- "caption": "Final state of the 313 of 325 jobs submitted 2026-11-10 to 2026-11-16 that had finished at the cutoff (2026-11-17 00:00 UTC); 12 were still queued or running. Failed means the job's own command exited with an error.",
+ "title": "How the 1,045 regular jobs ended",
+ "caption": "Final state of the 1,036 of 1,045 regular jobs submitted 2026-11-10 to 2026-11-30 that had finished at the cutoff (2026-12-01 00:00 UTC); 9 were still queued. Excludes 21 Long Bake sessions recorded separately. Failed means the job's own command exited with an error.",
  "rows": [
   {
    "label": "Completed",
-   "value": 234,
+   "value": 768,
    "tone": "moss"
   },
   {
    "label": "Failed (job's command)",
-   "value": 40,
+   "value": 150,
    "tone": "clay"
   },
   {
    "label": "Cancelled",
-   "value": 32,
+   "value": 98,
    "tone": "gray"
   },
   {
    "label": "Timed out",
-   "value": 4,
+   "value": 11,
    "tone": "gold"
   },
   {
    "label": "Interrupted by reboot",
-   "value": 3,
+   "value": 9,
    "tone": "plum"
   }
  ]

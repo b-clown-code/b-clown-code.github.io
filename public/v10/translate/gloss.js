@@ -57,7 +57,7 @@ const NUM_L = new Set(["unus", "duo", "tres", "quattuor", "quinque", "sex", "sep
 const NUM_G = new Set(["εισ", "δυο", "τρεισ", "τεσσαρεσ", "τεττρεσ", "πεντε", "εξ", "επτα", "οκτω", "εννεα", "δεκα", "εικοσι", "τριακοντα", "εκατον", "χιλιοι", "πρωτοσ", "δευτεροσ", "τριτοσ"]);
 
 // ---- English morphology (for verb / noun glosses)
-const IRR_PAST = { drive: "drove", throw: "threw", ride: "rode", show: "showed", bear: "bore", swear: "swore", steal: "stole", weep: "wept", seek: "sought", hide: "hid", forget: "forgot", forgive: "forgave", break: "broke",  be: "was", have: "had", go: "went", do: "did", say: "said", see: "saw", come: "came", give: "gave", take: "took", make: "made", know: "knew", send: "sent", find: "found", think: "thought",
+const IRR_PAST = { drive: "drove", throw: "threw", ride: "rode", show: "showed", bear: "bore", swear: "swore", steal: "stole", weep: "wept", seek: "sought", hide: "hid", forget: "forgot", forgive: "forgave", break: "broke", understand: "understood", be: "was", have: "had", go: "went", do: "did", say: "said", see: "saw", come: "came", give: "gave", take: "took", make: "made", know: "knew", send: "sent", find: "found", think: "thought",
   buy: "bought", sell: "sold", eat: "ate", speak: "spoke", lead: "led", leave: "left", hold: "held", bring: "brought", begin: "began", fight: "fought", write: "wrote", tell: "told", run: "ran", stand: "stood",
   sit: "sat", hear: "heard", get: "got", put: "put", let: "let", set: "set", win: "won", lose: "lost", keep: "kept", feel: "felt", grow: "grew", fall: "fell", drink: "drank", sleep: "slept", choose: "chose",
   teach: "taught", catch: "caught", build: "built", die: "died", lie: "lay", rise: "rose", flee: "fled", pay: "paid", meet: "met", read: "read", cut: "cut" };
@@ -77,7 +77,7 @@ function past(v) {
 }
 function ing(v) { const w = v.split(" "), h = w[0]; return [h === "be" ? "being" : /ie$/.test(h) ? h.slice(0, -2) + "ying" : /[^e]e$/.test(h) ? h.slice(0, -1) + "ing" : /[^aeiou][aeiou][bdgklmnprt]$/.test(h) && h.length <= 4 ? h + h.slice(-1) + "ing" : h + "ing", ...w.slice(1)].join(" "); }
 const NOPL = new Set(["another", "such", "as", "this", "that", "all", "other", "many", "same", "such", "each", "every", "one", "two", "three", "much", "more", "great", "good", "bad", "alone", "whole", "first", "last", "any", "some"]);
-const IRR_PP = { see: "seen", do: "done", give: "given", take: "taken", make: "made", know: "known", write: "written", eat: "eaten", speak: "spoken", choose: "chosen", begin: "begun", fall: "fallen", go: "gone", bring: "brought", say: "said", tell: "told", find: "found", send: "sent", leave: "left", hold: "held", think: "thought", buy: "bought", sell: "sold", lead: "led", win: "won", fight: "fought", teach: "taught", drink: "drunk", forgive: "forgiven", break: "broken", bear: "born" };
+const IRR_PP = { see: "seen", do: "done", give: "given", take: "taken", make: "made", know: "known", write: "written", eat: "eaten", speak: "spoken", choose: "chosen", begin: "begun", fall: "fallen", go: "gone", bring: "brought", say: "said", tell: "told", find: "found", send: "sent", leave: "left", hold: "held", think: "thought", buy: "bought", sell: "sold", lead: "led", win: "won", fight: "fought", teach: "taught", drink: "drunk", forgive: "forgiven", break: "broken", bear: "born", understand: "understood" };
 const ppart = (v) => { const w = v.split(" "); return [IRR_PP[w[0]] || past(w[0]), ...w.slice(1)].join(" "); };
 function plural(n) {
   if (NOPL.has(n) || NOPL.has(n.split(" ").pop()) || /^(thises|another)$/.test(n.split(" ").pop())) return n;
@@ -124,7 +124,7 @@ function verbEnglish(base, tg, hasSubj, lemmaKey, neg) {
     return pro + base;
   }
   if (tg.part) {
-    if (tg.voice && /^(pas|pass)/.test(tg.voice)) return ppart(base) + " (pass.)";
+    if (tg.voice && /^(pas|pass)/.test(tg.voice)) return ppart(base);
     if (tg.tense === "perf" || tg.tense === "aor") return past(base);
     return ing(base);
   }
@@ -176,6 +176,95 @@ function nameGloss(tok, lang, lex, sentStart) {
 function elide(w) { return w.replace(/['’ʼ᾽]$/, ""); }
 const ELIS = { "ἆρ": "ἆρα", "ἀρ": "ἆρα", "ὅτ": "ὅτε", "ὧδ": "ὧδε", "τοῦτ": "τοῦτο", "ταῦτ": "ταῦτα", "μηδ_": "", "δ": "δέ", "ἀλλ": "ἀλλά", "τ": "τε", "ἐπ": "ἐπί", "ἀπ": "ἀπό", "ὑπ": "ὑπό", "κατ": "κατά", "μετ": "μετά", "ἀφ": "ἀπό", "ἐφ": "ἐπί", "μεθ": "μετά", "καθ": "κατά", "ὑφ": "ὑπό", "παρ": "παρά", "ἀντ": "ἀντί", "οὐδ": "οὐδέ", "μηδ": "μηδέ", "ἔτ": "ἔτι", "γ": "γε" };
 
+// ---- Tier 1 sense cleanups & high-frequency missing forms
+const LAT_SENSE_FIX = {
+  sum: ["be", "exist"],
+  facio: ["make", "do", "perform"],
+  creo: ["create", "make", "bring into being"],
+  contineo: ["contain", "hold together", "maintain"],
+  perago: ["complete", "carry out", "finish"],
+  permitto: ["permit", "allow", "entrust"],
+  propono: ["propose", "set forth", "intend"],
+  ago: ["do", "act", "conduct", "drive"],
+  credo: ["believe", "trust", "entrust"],
+  salus: ["salvation", "safety", "health"],
+  salvo: ["save", "preserve"],
+  liber: ["book", "free"],
+  prius: ["earlier", "former", "before"],
+  neque: ["nor", "and not"],
+  nam: ["for", "indeed"],
+  qu: ["who", "which", "that"],
+  i: ["he/she/it", "this/that", "they/them"],
+  ips: ["self", "himself/herself/itself"],
+  ist: ["that", "this"],
+};
+const GRC_SENSE_FIX = {
+  "ὁ": ["the"],
+  "εἰμί": ["be", "exist"],
+  "αὐτός": ["self", "same", "he/she/it"],
+};
+const LAT_FALLBACK = {
+  fio: ["fio", "V", "pres.ind.act.1.sg", ["become", "be made", "happen"]],
+  fis: ["fio", "V", "pres.ind.act.2.sg", ["become", "be made", "happen"]],
+  fit: ["fio", "V", "pres.ind.act.3.sg", ["become", "be made", "happen"]],
+  fimus: ["fio", "V", "pres.ind.act.1.pl", ["become", "be made", "happen"]],
+  fitis: ["fio", "V", "pres.ind.act.2.pl", ["become", "be made", "happen"]],
+  fiunt: ["fio", "V", "pres.ind.act.3.pl", ["become", "be made", "happen"]],
+  fiebam: ["fio", "V", "impf.ind.act.1.sg", ["become", "be made", "happen"]],
+  fiebat: ["fio", "V", "impf.ind.act.3.sg", ["become", "be made", "happen"]],
+  fiebant: ["fio", "V", "impf.ind.act.3.pl", ["become", "be made", "happen"]],
+  fiam: ["fio", "V", "pres.subj.act.1.sg", ["become", "be made", "happen"]],
+  fias: ["fio", "V", "pres.subj.act.2.sg", ["become", "be made", "happen"]],
+  fiat: ["fio", "V", "pres.subj.act.3.sg", ["become", "be made", "happen"]],
+  fiant: ["fio", "V", "pres.subj.act.3.pl", ["become", "be made", "happen"]],
+  fierem: ["fio", "V", "impf.subj.act.1.sg", ["become", "be made", "happen"]],
+  fieres: ["fio", "V", "impf.subj.act.2.sg", ["become", "be made", "happen"]],
+  fieret: ["fio", "V", "impf.subj.act.3.sg", ["become", "be made", "happen"]],
+  fieremus: ["fio", "V", "impf.subj.act.1.pl", ["become", "be made", "happen"]],
+  fieretis: ["fio", "V", "impf.subj.act.2.pl", ["become", "be made", "happen"]],
+  fierent: ["fio", "V", "impf.subj.act.3.pl", ["become", "be made", "happen"]],
+  fieri: ["fio", "V", "pres.inf.act", ["become", "be made", "happen"]],
+  fiet: ["fio", "V", "fut.ind.act.3.sg", ["become", "be made", "happen"]],
+  fient: ["fio", "V", "fut.ind.act.3.pl", ["become", "be made", "happen"]],
+  firmamentum: ["firmamentum", "N", "nom/acc.sg.n", ["firmament", "sky", "support"]],
+  firmamenti: ["firmamentum", "N", "gen.sg.n", ["firmament", "sky", "support"]],
+  firmamento: ["firmamentum", "N", "dat/abl.sg.n", ["firmament", "sky", "support"]],
+  saluator: ["salvator", "N", "nom.sg.m", ["savior", "deliverer"]],
+  saluatoris: ["salvator", "N", "gen.sg.m", ["savior", "deliverer"]],
+  saluatori: ["salvator", "N", "dat.sg.m", ["savior", "deliverer"]],
+  saluatorem: ["salvator", "N", "acc.sg.m", ["savior", "deliverer"]],
+  saluatore: ["salvator", "N", "abl.sg.m", ["savior", "deliverer"]],
+  saluatores: ["salvator", "N", "nom/acc.pl.m", ["savior", "deliverer"]],
+  perditio: ["perditio", "N", "nom.sg.f", ["ruin", "destruction", "perdition"]],
+  perditionis: ["perditio", "N", "gen.sg.f", ["ruin", "destruction", "perdition"]],
+  perditioni: ["perditio", "N", "dat.sg.f", ["ruin", "destruction", "perdition"]],
+  perditionem: ["perditio", "N", "acc.sg.f", ["ruin", "destruction", "perdition"]],
+  perditione: ["perditio", "N", "abl.sg.f", ["ruin", "destruction", "perdition"]],
+  sermo: ["sermo", "N", "nom.sg.m", ["speech", "word", "discourse"]],
+  sermonis: ["sermo", "N", "gen.sg.m", ["speech", "word", "discourse"]],
+  sermoni: ["sermo", "N", "dat.sg.m", ["speech", "word", "discourse"]],
+  sermonem: ["sermo", "N", "acc.sg.m", ["speech", "word", "discourse"]],
+  sermone: ["sermo", "N", "abl.sg.m", ["speech", "word", "discourse"]],
+  sermones: ["sermo", "N", "nom/acc.pl.m", ["speech", "word", "discourse"]],
+  adprobaui: ["approbo", "V", "perf.ind.act.1.sg", ["approve", "confirm"]],
+  approbaui: ["approbo", "V", "perf.ind.act.1.sg", ["approve", "confirm"]],
+  adprobauit: ["approbo", "V", "perf.ind.act.3.sg", ["approve", "confirm"]],
+  approbauit: ["approbo", "V", "perf.ind.act.3.sg", ["approve", "confirm"]],
+  conpelleretur: ["compello", "V", "impf.subj.pass.3.sg", ["compel", "force", "drive"]],
+  compelleretur: ["compello", "V", "impf.subj.pass.3.sg", ["compel", "force", "drive"]],
+  creatura: ["creatura", "N", "nom/abl.sg.f", ["creature", "creation"]],
+  creaturae: ["creatura", "N", "gen/dat.sg.f", ["creature", "creation"]],
+  creaturam: ["creatura", "N", "acc.sg.f", ["creature", "creation"]],
+  creaturas: ["creatura", "N", "acc.pl.f", ["creature", "creation"]],
+  peccatum: ["peccatum", "N", "nom/acc.sg.n", ["sin", "fault"]],
+  peccati: ["peccatum", "N", "gen.sg.n", ["sin", "fault"]],
+  peccato: ["peccatum", "N", "dat/abl.sg.n", ["sin", "fault"]],
+  peccata: ["peccatum", "N", "nom/acc.pl.n", ["sin", "fault"]],
+  ecclesia: ["ecclesia", "N", "nom/abl.sg.f", ["church", "assembly"]],
+  ecclesiae: ["ecclesia", "N", "gen/dat.sg.f", ["church", "assembly"]],
+  ecclesiam: ["ecclesia", "N", "acc.sg.f", ["church", "assembly"]],
+};
+
 async function analyse(word, lang, lex) {
   if (/^\d+$/.test(word)) return { form: word, lemma: word, pos: "NUM", tag: "", senses: [word], known: true, num: true };
   let entries = null, enc = null, surf = word;
@@ -191,12 +280,20 @@ async function analyse(word, lang, lex) {
     if (all) { const hit = all.filter((e) => e[0] === w2); entries = hit.length ? hit : all; }
   }
   if (!entries) { const o = lex.ovForm(lang === "lat" ? latkey(word) : gkey(nfcLower(elide(word)))); if (o) entries = o; }
+  if (!entries && lang === "lat") {
+    const fb = LAT_FALLBACK[latkey(word)];
+    if (fb) return { form: word, canon: word, lemma: fb[0], lkey: fb[0], pos: fb[1], tag: fb[2], senses: fb[3], known: true, enc: null, alt: [] };
+  }
   if (!entries) return { form: word, lemma: "", pos: "?", tag: "", senses: [], known: false };
   const be = entries.find((x) => /^(sum|εἰμί)$/.test(x[1]) && x[2] === "V");
   const e = be || entries[0];
   const rec = await lex.lemma(e[1]);
   const cand = entries.slice(0, 3).map((x) => ({ lemma: x[1], pos: x[2], tag: x[3] }));
-  return { form: word, canon: lang === "grc" ? (/['’ʼ᾽]$/.test(word) ? (ELIS[nfcLower(elide(word))] || word) : word) : word, lemma: display(lang, e[1]), lkey: e[1].replace(/#.*$/, ""), pos: e[2], tag: e[3], senses: lex.ovSenses(e[1]) || (rec && rec.s) || [], known: true, enc, alt: cand.slice(1) };
+  const dispLemma = display(lang, e[1]);
+  const lkey = e[1].replace(/#.*$/, "");
+  const senseFix = lang === "lat" ? (LAT_SENSE_FIX[dispLemma] || LAT_SENSE_FIX[lkey]) : (GRC_SENSE_FIX[dispLemma] || GRC_SENSE_FIX[lkey]);
+  const rawSenses = senseFix || lex.ovSenses(e[1]) || (rec && rec.s) || [];
+  return { form: word, canon: lang === "grc" ? (/['’ʼ᾽]$/.test(word) ? (ELIS[nfcLower(elide(word))] || word) : word) : word, lemma: dispLemma, lkey, pos: e[2], tag: e[3], senses: rawSenses, known: true, enc, alt: cand.slice(1) };
 }
 
 const stripGk = (w) => gkey(w);

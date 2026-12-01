@@ -1,14 +1,14 @@
 ---
 title: A provenance-tracked corpus of ancient-language text
 summary: A data pipeline that collects, catalogs and versions texts in Greek, Latin, Coptic, Akkadian and other ancient languages with hash-pinned manifests, paired with a browser-native 201.8M decoder and open-weights translation adapters.
-status: In progress
+status: Released (V10)
 order: 7
 area: ml
 metric: "91.2M tokens in frozen V10 corpus"
 tags: [Python, SQLite FTS5, PyTorch, ONNX WebGPU, LoRA, data provenance]
 repo: https://huggingface.co/collections/bclownin/ancient-corpus-and-translator-collection-6b0effe0a1174f78c5b2fbf8
 visual: specimen
-claims: [corpus-v10, corpus-v9, corpus-360m-run, corpus-retrieval, case-bf16, corpus-v9-languages, corpus-v10-browser, ancient-translators]
+claims: [corpus-v10, corpus-v9, corpus-360m-run, corpus-retrieval, case-bf16, corpus-v10-languages, corpus-v10-browser, ancient-translators]
 ---
 
 ## The problem
@@ -36,7 +36,7 @@ Ancient-language text is scattered across dozens of scholarly sources, each with
 | Retrieval pilot | Hybrid Recall@10 0.457, vs 0.307 lexical and 0.333 dense (35,000 passages; 120 answerable queries) |
 | Largest earlier training run | 355.6M-parameter model trained to 360M tokens on V9, later continued to 750M tokens. Internal research only: V9 is not a release (see below) |
 
-V9 (745.2M training tokens) and all models trained on it are restricted to internal research. Comparing the rights-pass clean total with the V9 word count suggests roughly 90% of V9 words fail the public-release rights gate. The clean total may include words outside V9, so this is an estimate. V10 r5 was rebuilt cleanly from rights-checked editions; its trained model weights are published under Apache-2.0 while the underlying mixed-licence source texts are not redistributed. The chart shows the historical V9 language mix.
+V10 r5 (`91.2M` tokens across `12` languages, about `54%` Latin and `23%` Ancient Greek) was rebuilt cleanly from rights-checked editions; its trained model weights are published under Apache-2.0 while the underlying mixed-licence source texts are not redistributed. The earlier V9 corpus (`745.2M` training tokens) and all models trained on it remain restricted to internal research only: comparing the rights-pass clean total with the V9 word count suggests roughly 90% of V9 words fail the public-release rights gate (an estimate, as the clean total may include words outside V9). The chart shows the V10 r5 language mix.
 
 <figure data-chart="corpus-languages"></figure>
 

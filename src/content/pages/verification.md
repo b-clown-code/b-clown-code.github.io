@@ -40,7 +40,7 @@ A memory experiment passed its registered gate cleanly: 32 of 32 episodes correc
 
 ## Auditing the headline numbers {#audit}
 
-For the [Verilog project](/projects/verilog-testbench-pipeline/), an independent audit re-derived every headline count from the raw evaluator records. All counts matched. The audit still rates them "unresolvable", because the raw waveform files weren't kept, and the project page says so.
+For the [Verilog project](/projects/verilog-testbench-pipeline/), an independent audit re-derived every headline count from the archived evaluator records. All counts matched. The audit still rates them "unresolvable", because the raw waveform files weren't kept, and the project page says so.
 
 ## Reliability work on the lab itself {#ops}
 

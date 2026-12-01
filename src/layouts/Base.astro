@@ -5,11 +5,13 @@ import { url } from '../lib/site';
 interface Props { title: string; description?: string; path?: string }
 const { title, description, path = '' } = Astro.props;
 const nav = [
-  { label: 'Projects', href: url('/projects/'), match: '/projects' },
-  { label: 'Research', href: url('/research/'), match: '/research' },
-  { label: 'How I verify', href: url('/verification/'), match: '/verification' },
-  { label: 'Notebook', href: url('/notebook/'), match: '/notebook' },
-  { label: 'About', href: url('/about/'), match: '/about' },
+  { label: 'Projects', href: url('/projects/'), match: '/projects', pill: false },
+  { label: 'CPU lab', href: url('/projects/8-bit-pipelined-cpu/'), match: '/projects/8-bit-pipelined-cpu', pill: true },
+  { label: 'ancientGPT', href: url('/v10/'), match: '/v10', pill: true },
+  { label: 'Research', href: url('/research/'), match: '/research', pill: false },
+  { label: 'How I verify', href: url('/verification/'), match: '/verification', pill: false },
+  { label: 'Notebook', href: url('/notebook/'), match: '/notebook', pill: false },
+  { label: 'About', href: url('/about/'), match: '/about', pill: false },
 ];
 const fontCss = `@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap;src:url(${url('/fonts/instrument-sans-latin-wdth-normal.woff2')}) format("woff2")}`
   + [400, 500].map((w) => `@font-face{font-family:"JetBrains Mono";font-weight:${w};font-style:normal;font-display:swap;src:url(${url(`/fonts/jetbrains-mono-latin-${w}-normal.woff2`)}) format("woff2")}`).join('')
@@ -36,9 +38,14 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
       <div class="g">
         <a class="name" href={url('/')}>Systems and ML Portfolio</a>
         <nav aria-label="Main">
-          {nav.map((n) => (
-            <a href={n.href} aria-current={rel.startsWith(n.match) ? 'page' : undefined}>{n.label}</a>
-          ))}
+          {nav.map((n) => {
+            const isCurrent = n.match === '/projects'
+              ? rel.startsWith('/projects') && !rel.startsWith('/projects/8-bit-pipelined-cpu')
+              : rel.startsWith(n.match);
+            return (
+              <a href={n.href} class={n.pill ? 'nav-pill' : undefined} aria-current={isCurrent ? 'page' : undefined}>{n.label}</a>
+            );
+          })}
         </nav>
       </div>
     </header>
@@ -50,7 +57,7 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
           <p class="foot-tag">Systems engineering, test infrastructure and verification.</p>
         </div>
         <nav class="foot-cols" aria-label="Footer">
-          <div><p class="foot-h">Work</p><a href={url('/projects/')}>Projects</a><a href={url('/projects/8-bit-pipelined-cpu/')}>CPU lab</a><a href={url('/research/')}>Research library</a></div>
+          <div><p class="foot-h">Work</p><a href={url('/projects/')}>Projects</a><a href={url('/projects/8-bit-pipelined-cpu/')}>CPU lab</a><a href={url('/v10/')}>ancientGPT demo</a><a href={url('/research/')}>Research library</a></div>
           <div><p class="foot-h">Method</p><a href={url('/verification/')}>How I verify</a><a href={url('/notebook/')}>Notebook</a><a href={url('/about/')}>About</a></div>
         </nav>
       </div>
