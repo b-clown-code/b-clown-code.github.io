@@ -109,30 +109,30 @@
   checked: 2026-11-16
 
 - id: gpuq-jobs
-  text: "325 jobs scheduled 2026-11-10 to 2026-11-16: 234 completed, 40 failed (job exit), 32 cancelled, 4 timed out, 3 interrupted by reboot; about 98 GPU-hours of run time in finished runs. These 313 of 325 jobs had finished at the cutoff (2026-11-17 00:00 UTC); 12 were still queued or running"
-  source: "gpuq event log via scripts/gpuq_stats.py, cutoff 2026-11-17T00:00Z"
-  caveat: "Snapshot at the stated cutoff; 12 jobs were still queued or running then, so the outcome counts cover 313 of 325 jobs (234+40+32+4+3). Re-run scripts/gpuq_stats.py with a new cutoff before publishing. Failed = the job's own command failed, not the scheduler. Run time sums completed RUNNING intervals (97.7 h)."
+  text: "1,045 regular jobs scheduled 2026-11-10 to 2026-11-30: 768 completed, 150 failed (job exit), 98 cancelled, 11 timed out, 9 interrupted by reboot; 473.8 GPU-hours of run time in finished regular-job intervals. These 1,036 of 1,045 regular jobs had finished at the cutoff (2026-12-01 00:00 UTC); 9 were still queued. Separately, 21 Long Bake sessions ran across 4 completed campaigns before the cutoff"
+  source: "gpuq event log via scripts/gpuq_stats.py, cutoff 2026-12-01T00:00Z; bakes/jobs tables in ~/.local/state/gpuq/gpuq.db (read-only)"
+  caveat: "Snapshot at 2026-12-01 00:00 UTC; 9 regular jobs were still queued then, so outcome counts cover 1,036 of 1,045 regular jobs. scripts/gpuq_stats.py tracks jobs with a SUBMITTED transition and excludes Long Bake sessions (21 sessions across 4 completed campaigns in gpuq.db). Failed = the job's own command failed, not the scheduler."
   status: live-snapshot
-  checked: 2026-11-16
+  checked: 2026-12-01
 
 - id: gpuq-jobs-per-day
-  text: "Jobs submitted per day (UTC): Nov 10 47, Nov 11 34, Nov 12 63, Nov 13 77, Nov 14 28, Nov 15 40, Nov 16 36 (325 total, 2026-11-10 to 2026-11-16; snapshot cutoff 2026-11-17 00:00 UTC)"
-  source: "gpuq event log via scripts/gpuq_stats.py, cutoff 2026-11-17T00:00Z"
+  text: "Regular jobs submitted per day (UTC): Nov 10 47, Nov 11 34, Nov 12 63, Nov 13 77, Nov 14 28, Nov 15 40, Nov 16 36, Nov 17 32, Nov 18 35, Nov 19 44, Nov 20 25, Nov 21 27, Nov 22 31, Nov 23 60, Nov 24 38, Nov 25 92, Nov 26 120, Nov 27 35, Nov 28 61, Nov 29 75, Nov 30 45 (1,045 total, 2026-11-10 to 2026-11-30; snapshot cutoff 2026-12-01 00:00 UTC)"
+  source: "gpuq event log via scripts/gpuq_stats.py, cutoff 2026-12-01T00:00Z"
   status: live-snapshot
-  checked: 2026-11-16
+  checked: 2026-12-01
 
 - id: gpuq-size
-  text: "About 4,950 lines of Python (4,952 in tracked non-test .py files) and 145 test functions, including real systemd transient-unit integration tests (counted 2026-11-19)"
-  source: "git ls-files '*.py' (excluding tests/) | wc -l; grep -c 'def test_' over tests/*.py; counted 2026-11-19"
-  caveat: "Test suite not re-run for this count. The earlier 3.3k lines / 88 tests figure predates Long Bake and RAM admission."
+  text: "5,856 lines of Python in tracked non-test .py files and 218 test functions (230 collected pytest cases; commit be147ed on 2026-11-27 records 230 passed), including real systemd transient-unit integration tests (counted 2026-12-01)"
+  source: "gpuq: git ls-files '*.py' (excluding tests/) | xargs wc -l; grep -c 'def test_' tests/*.py; pytest --collect-only -q; commit be147ed; counted 2026-12-01"
+  caveat: "Test suite not re-run on 2026-12-01; commit be147ed (2026-11-27) records 230 passed."
   status: verified
-  checked: 2026-11-19
+  checked: 2026-12-01
 
 - id: gpuq-features
-  text: "Auto-approve tier for jobs capped at 6 hours or less (longer needs owner approval); night window 00:00-08:00 local time (00:00 to 08:00); RAM admission; Long Bake preemptible multi-session campaigns with one owner approval per campaign"
-  source: "gpuq:config.example.toml:47-50; gpuq:README.md:26,50,54-56"
+  text: "Auto-approve tier for jobs capped at 6 hours or less (longer needs owner approval); night window 00:00-08:00 local time (00:00 to 08:00); RAM admission with swap credit, yield units and bounded backfill (up to 6 hours); Long Bake preemptible multi-session campaigns with one owner approval per campaign and owner-only fast-track; agent --est and ETA overrun flag (>10m and 25% over --est); cap warning (20% of cap, clamped 10m-30m) and one submitter extension up to min(2x original cap, 12h), with gpuq-owned timer and job warning (15% of cap, clamped 2m-15m, skipped <=4m); auto-hold same-experiment waiting jobs on FAILED/TIMED_OUT; Vulkan card pinning (MESA_VK_DEVICE_SELECT, fallback GGML_VK_VISIBLE_DEVICES) and cross-card VRAM spill attribution after a 2026-11-27 R9700 job put 5.2 GB on the RTX 4060 Ti; GPUQ_GPU and redacted LABCTL_NOTIFY_TOKEN forwarding"
+  source: "gpuq:config.example.toml; gpuq:README.md; gpuq:AGENT_POLICY.md; gpuq:docs/CHANGES-2026-11-20-fast-track.md; gpuq:docs/CHANGES-2026-11-24-cap-warning.md; gpuq commits f55350a..be147ed"
   status: verified
-  checked: 2026-11-19
+  checked: 2026-12-01
 
 - id: gpuq-cooperative
   text: "Approvals are cooperative, not enforced: any process running as the lab user can bypass the queue (owner decision)"
@@ -142,30 +142,30 @@
 
 # ---------------------------------------------------------------- labctl
 - id: labctl-wakes
-  text: "533 agent wakes over 5.92 days (5.9) (2026-11-10 07:00 to 2026-11-16 05:00 UTC); 79 were GPU-job-completion wakes"
-  source: "labctl:docs/metrics/streamline-v1-before.md:1-3,9"
+  text: "1,959 agent wakes over 20.71 days (2026-11-10 07:00 to 2026-12-01 00:00 UTC); 223 were GPU-only wakes (sole trigger: finished GPU job); 476 directives completed (DONE)"
+  source: "labctl-maint:tools/wake_metrics.py --since 2026-11-10 --until 2026-12-01T00:00:00+00:00 against ~/.local/state/labctl/labctl.db (read-only)"
   status: verified
-  checked: 2026-11-19
+  checked: 2026-12-01
 
 - id: labctl-wakes-detail
-  text: "Wakes by role over the same 5.92 days: lead 358, director 116, track 59 (533 total). Most common wake triggers: GPU job finished 79; task marked done 69; task created 67; report filed with task submitted 36; task submitted 25; directive notice 25"
+  text: "Wakes by role over the initial 5.92-day baseline (2026-11-10 07:00 to 2026-11-16 05:00 UTC): lead 358, director 116, track 59 (533 total). Most common wake triggers: GPU job finished 79; task marked done 69; task created 67; report filed with task submitted 36; task submitted 25; directive notice 25"
   source: "labctl:docs/metrics/streamline-v1-before.json (wakes.per_role, wakes.top_trigger_sets)"
   caveat: "Trigger sets are exact combinations; a wake with two triggers counts once, under its combination."
   status: verified
-  checked: 2026-11-16
+  checked: 2026-12-01
 
 - id: labctl-size
-  text: "About 7,000 lines of standard-library Python (7,049 in tracked labctl/*.py); 428 test functions (counted 2026-11-19)"
-  source: "git ls-files 'labctl/*.py' | xargs wc -l; grep -c 'def test_' over tests/*.py; counted 2026-11-19"
-  caveat: "Test suite not re-run for this count. Earlier figures (6.5k lines, 372 functions, 425 passed on 2026-11-16) predate later changes."
+  text: "8,104 lines of standard-library Python in labctl/*.py (including labctl/board/*.py); 527 test functions / 608 collected pytest cases (608 passed in 120.09s on 2026-11-30; counted 2026-12-01)"
+  source: "labctl-maint:labctl/**/*.py wc -l; labctl-maint:tests/**/*.py grep 'def test_'; pytest --collect-only -q; ~/.local/state/labctl/commit_tests/R742.log (2026-11-30)"
+  caveat: "Suite was not re-run on 2026-12-01; latest maintainer commit log R742.log (2026-11-30) records 608 passed."
   status: verified
-  checked: 2026-11-19
+  checked: 2026-12-01
 
 - id: labctl-guardrails
-  text: "Per-directive wake budgets (default 12; exhaustion raises an owner decision), path grants (10 minutes to 14 days), limited-use notify tokens (1-20 uses; normal-priority events to one target, spent by detached jobs); a maintainer agent role whose commits run the test suite first"
-  source: "labctl:docs/DESIGN.md:191; labctl:labctl/core.py:285,703; labctl:labctl/config.py:27; labctl agents (maintainer:labctl)"
+  text: "Per-directive wake budgets (default 12; exhaustion raises an owner decision), path grants (10 minutes to 14 days, honoured in post-wake scope checks), limited-use notify tokens (1-20 uses; normal-priority events to one target, spent by detached jobs); a maintainer agent role whose commits run the test suite first; bounded continue chains (up to 6 consecutive wakes, 2 unattributed); quiet fyi deliveries (1-hour GPU quiet horizon); 5-minute idle-directive sweep (4-hour threshold, up to 2 nudges); 60-second post-result background-process grace; sandboxed labctl gpuq relay (2 self-releases per experiment per 24h); headless Claude stream-json usage capture with 6-wake blind fallback when >=25 percentage points below the priority threshold"
+  source: "labctl-maint:labctl/config.py; labctl-maint:labctl/core.py; labctl-maint:labctl/daemon.py; labctl-maint:labctl/admission.py; labctl-maint:labctl/gpuq_relay.py; labctl-maint:docs/CLAUDE_USAGE_READING.md"
   status: verified
-  checked: 2026-11-19
+  checked: 2026-12-01
 
 # ---------------------------------------------------------------- FPGA
 - id: fpga-sim
@@ -316,12 +316,19 @@
   status: verified-caveated
   checked: 2026-12-01
 
+- id: corpus-v10-languages
+  text: "V10 r5 corpus tokens by language (ancient-v10-bpe-32768, add_special_tokens=False): Latin 49164827; Ancient Greek 21047624; Syriac 8057147; Akkadian 7566420; Old Norse 1944990; Egyptian 1728431; Coptic 835413; Sanskrit 700754; Sumerian 136533; Arabic 4761; Aramaic 1524; Hittite 1464 (sum 91189888, 91.2M tokens across 12 languages; Latin about 54%, Ancient Greek about 23%)"
+  source: "ancient-corpus:research/clean-data-hunt-v1/v10-candidate-r5/edh/counts.json (r5_by_language, r5_grand_total); ancient-corpus:research/clean-data-hunt-v1/v10-candidate-r5/edh/RECEIPT.md:88-98"
+  caveat: "Counts cover the full frozen V10 r5 corpus (train, dev, and test splits combined; 481,670 rows, 46,224,122 words, 91,189,888 tokens) without EOS tokens."
+  status: verified
+  checked: 2026-12-01
+
 - id: corpus-v9
   text: "V9 corpus (earlier internal research, not a release): 745.2M training and 24.0M validation tokens, split by text family, validated 27/27 acceptance checks, hash-pinned manifest. Since 2026-11-18 it is internal-research-only; comparison with the rights-pass clean total suggests roughly 90% of V9 words fail the public-release rights gate."
   source: "ancient-corpus:PROJECT-STATUS.md:7,173-178; ancient-corpus:catalog/releases/historical-snapshots-v9/MANIFEST.json; ancient-corpus:research/b2-release-v1/RESULTS.md:3; ancient-corpus:research/rights-pass-v10-v1/RESULT.md:28,39; ancient-corpus:research/rights-pass-v10-v1/greek-a2/RESULT.md:33; ancient-corpus:lab/STATUS.md:787-789"
-  caveat: "The clean total may include words outside V9, so the failure share is an estimate. V9 is not releasable; V10 r5 is an unpublished clean candidate."
+  caveat: "The clean total may include words outside V9, so the failure share is an estimate. V9 is not releasable; V10 r5 model weights are published under Apache-2.0."
   status: verified-caveated
-  checked: 2026-11-26
+  checked: 2026-12-01
 
 - id: corpus-v9-languages
   text: "V9 training tokens by language: Latin 632855102; Ancient Greek 70061790; Sanskrit 30957993; Syriac 6231483; Akkadian 2198070; Egyptian 1194570; Sumerian 601617; Arabic 563677; Coptic 346220; Tibetan 101316; K'iche' 53560; Tamil 46970 (sum 745212368; Latin about 85%)"
@@ -380,17 +387,17 @@
 
 # ---------------------------------------------------------------- Research library
 - id: rl-papers
-  text: "305 papers in the research knowledge base; 292 have an arXiv id or DOI, 13 have no public identifier; 26 have no author list recorded"
-  value: {papers: 305, with_identifier: 292, without_identifier: 13, without_authors: 26}
+  text: "346 papers in the research knowledge base; 333 have an arXiv id or DOI, 13 have no public identifier; 26 have no author list recorded"
+  value: {papers: 346, with_identifier: 333, without_identifier: 13, without_authors: 26}
   source: "neural_network_research:research_kb/data/cards/*.json via scripts/export_research_library.py (counts in content/research-library.json)"
   caveat: "Paper metadata was extracted from the PDFs with model assistance; 26 author lists were never recorded (a placeholder was dropped), and some lists are truncated to 'et al.' as recorded."
   status: verified-caveated
-  checked: 2026-11-19
+  checked: 2026-12-01
 
 - id: rl-graph
-  text: "125 problems, 141 technique families and 1,812 public graph links (of 3,407 edges in the full graph; internal node types and their edges are not exported)"
-  value: {problems: 125, techniques: 141, links: 1812, full_edges: 3407}
+  text: "159 problems, 182 technique families and 1,935 public graph links (of 3,574 edges in the full graph; internal node types and their edges are not exported)"
+  value: {problems: 159, techniques: 182, links: 1935, full_edges: 3574}
   source: "neural_network_research:research_kb/data/knowledge_graph.json via scripts/export_research_library.py"
   caveat: "Problem and technique groupings are the owner's own classification, made with model assistance; two catch-all groups exist (Other Specialized Problems, Specialized Neural / Hardware Technique)."
   status: verified-caveated
-  checked: 2026-11-19
+  checked: 2026-12-01

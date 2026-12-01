@@ -7,7 +7,7 @@ const byName = Object.fromEntries(langs.rows.map((r: { label: string; value: num
 const items = g.glyphs.map((x, i) => ({ ...x, tokens: short(byName[x.name]), c: i }));
 ---
 <figure class="vis">
-  <ul class="spec" aria-label="Languages in the V9 release, with training tokens">
+  <ul class="spec" aria-label="Featured languages in the V10 r5 corpus, with token counts">
     {items.map((x) => (
       <li class={`c${x.c}`}>
         <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false"><path d={x.d} /></svg>
@@ -15,5 +15,5 @@ const items = g.glyphs.map((x, i) => ({ ...x, tokens: short(byName[x.name]), c: 
       </li>
     ))}
   </ul>
-  <figcaption class="vis-cap">Historical V9 training tokens by language (largest seven shown).</figcaption>
+  <figcaption class="vis-cap">V10 r5 corpus tokens by language (seven featured scripts).</figcaption>
 </figure>

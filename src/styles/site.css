@@ -55,10 +55,13 @@ main.g { padding-bottom: 0; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .top { background: var(--bg-canvas); } }
 .top .g { display: flex; justify-content: space-between; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px; }
 .name { font-weight: 600; letter-spacing: -.01em; text-decoration: none; }
-.top nav { display: flex; gap: 4px; flex-wrap: wrap; font: 400 13px/1 var(--mono); margin: 0 -8px; }
+.top nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; font: 400 13px/1 var(--mono); margin: 0 -8px; }
 .top nav a { text-decoration: none; color: var(--sec); padding: 8px; border-radius: 4px; border: 1px solid transparent; transition: background-color .12s, border-color .12s, color .12s; }
 .top nav a:hover { color: var(--ink); background: var(--bg-card); border-color: var(--line); }
 .top nav a[aria-current] { color: var(--acc); border-color: var(--line); }
+.top nav a.nav-pill { color: var(--acc); background: color-mix(in srgb, var(--acc) 9%, transparent); border-color: color-mix(in srgb, var(--acc) 35%, transparent); border-radius: 999px; padding: 6px 11px; font-weight: 500; }
+.top nav a.nav-pill:hover { background: color-mix(in srgb, var(--acc) 18%, transparent); border-color: var(--acc); color: var(--ink); }
+.top nav a.nav-pill[aria-current] { background: var(--acc); color: var(--bg-canvas); border-color: var(--acc); }
 /* phones: the nav wraps to a second row, so a sticky header would cover about 100 px of every view */
 @media (max-width: 599px) { .top { position: static; } :root { --hdr: 0px; } }
 .foot { margin-top: clamp(64px, 10vw, 128px); background: var(--band); color: var(--band-ink); }

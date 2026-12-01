@@ -4,7 +4,7 @@ summary: The papers behind my ML and hardware work, kept as a knowledge graph an
 status: In progress
 order: 8
 area: ml
-metric: "305 papers, 1,812 graph links"
+metric: "346 papers, 1,935 graph links"
 tags: [Knowledge graph, Python, TypeScript, Canvas]
 repo: null
 claims: [rl-papers, rl-graph]
@@ -12,7 +12,7 @@ claims: [rl-papers, rl-graph]
 
 ## What it is
 
-A reading list of 305 papers, kept as a knowledge graph rather than a folder of PDFs. Each paper is linked to one research problem and one technique family, and papers that build on, extend or critique each other are linked directly. The [research library page](/research/) publishes the paper metadata and the graph: 125 problems, 141 technique families and 1,812 links.
+A reading list of 346 papers, kept as a knowledge graph rather than a folder of PDFs. Each paper is linked to one research problem and one technique family, and papers that build on, extend or critique each other are linked directly. The [research library page](/research/) publishes the paper metadata and the graph: 159 problems, 182 technique families and 1,935 links.
 
 ## What is public and what is not
 

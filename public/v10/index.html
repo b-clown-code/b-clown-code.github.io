@@ -15,7 +15,9 @@ body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,
 main { max-width: 780px; margin: 0 auto; padding: 16px; }
 .topnav { display:flex; gap:6px 14px; flex-wrap:wrap; font-size:.85rem; margin-bottom:8px; color:var(--mut); }
 a { color:var(--acc); text-decoration:underline; text-underline-offset:2px; }
-h1 { font: 600 1.5rem Georgia, serif; margin: 4px 0; }
+h1 { font: 600 1.55rem Georgia, serif; margin: 4px 0 6px; }
+.specs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+.specs span { font-size:.74rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--mut); }
 .sub { color:var(--mut); font-size:.9rem; margin:0 0 12px; }
 .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
 button, select { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); cursor:pointer; }
@@ -26,23 +28,42 @@ button:disabled { opacity:.5; cursor:default; }
 progress { width: 160px; }
 .examples { margin: 14px 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card); }
 .examples > summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
-.examples-sub { color: var(--mut); font-size: .82rem; margin: 6px 0 10px; }
-.examples-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.examples-sub { color: var(--mut); font-size: .82rem; margin: 6px 0 8px; }
+.ex-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+.ex-tab { font-size:.8rem; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--mut); }
+.ex-tab[aria-selected="true"] { background:var(--acc); color:#fff; border-color:var(--acc); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ex-tab[aria-selected="true"] { color:#1b1a18; font-weight:600; } }
+.examples-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .examples-list > .turn { background: var(--bg); }
+.examples-list > .turn[hidden] { display: none; }
 #log { display:flex; flex-direction:column; gap:12px; margin:16px 0; }
 .turn { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; }
 .turn.sys { border-style:dashed; color:var(--mut); font-size:.85rem; padding:8px 12px; }
 .lbl { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--mut); margin-top:6px; }
 .lbl:first-child { margin-top:0; }
 .en { font-weight:500; }
-.anc { color:var(--anc); font-family: "Gentium Plus", "Palatino Linotype", Georgia, serif; font-size:1.05rem; white-space:pre-wrap; }
-.gist { font-style: italic; }
-.meta { color:var(--mut); font-size:.78rem; margin-top:4px; }
+.anc { color:var(--anc); font-family: "Gentium Plus", "Palatino Linotype", Georgia, serif; font-size:1.06rem; line-height:1.65; white-space:pre-wrap; }
+.gw { all:unset; font:inherit; color:inherit; cursor:pointer; border-bottom:1px dotted color-mix(in srgb, var(--anc) 45%, transparent); border-radius:3px; padding:0 1px; transition:background .12s; }
+.gw:hover, .gw:focus-visible, .gw.active { background:color-mix(in srgb, var(--acc) 16%, transparent); border-bottom-color:var(--acc); outline:none; }
+.gw.unk { border-bottom-style:dashed; border-bottom-color:var(--mut); }
+.glossbar { margin-top:6px; padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:var(--bg); font-size:.84rem; color:var(--fg); display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; }
+.glossbar.idle { color:var(--mut); font-size:.8rem; }
+.glossbar .g-form { font-family:"Gentium Plus", "Palatino Linotype", Georgia, serif; color:var(--anc); font-weight:600; font-size:.95rem; }
+.glossbar .g-lem { font-family:ui-monospace, SFMono-Regular, monospace; font-size:.8rem; color:var(--mut); }
+.gist { font-style: italic; margin-top:4px; }
+.meta { color:var(--mut); font-size:.78rem; margin-top:6px; }
 .flags span { display:inline-block; font-size:.75rem; border:1px solid var(--line); border-radius:4px; padding:0 6px; margin:4px 4px 0 0; color:var(--mut); }
 details { margin-top:6px; font-size:.85rem; }
+details > summary { cursor:pointer; color:var(--mut); }
+details > summary:hover { color:var(--fg); }
 table { border-collapse:collapse; width:100%; } td, th { border-bottom:1px solid var(--line); padding:2px 6px; text-align:left; vertical-align:top; }
 .scroll { overflow-x:auto; }
 .compose { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; position:sticky; bottom:8px; }
+.starters { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:0 0 8px; }
+.starters-lbl { font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--mut); margin-right:2px; }
+.chip { font-size:.8rem; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+.chip:hover { border-color:var(--acc); color:var(--acc); }
+.chip .tag { font-size:.68rem; text-transform:uppercase; color:var(--mut); margin-right:4px; }
 textarea { width:100%; font:inherit; border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--bg); color:var(--fg); resize:vertical; }
 #ancIn { font-family: "Gentium Plus", "Palatino Linotype", Georgia, serif; color:var(--anc); }
 .mut { color:var(--mut); } .warn { color:var(--warn); }
@@ -61,8 +82,15 @@ footer p { margin: 6px 0; }
   </nav>
 
   <h1>ancientGPT V10</h1>
-  <p class="sub">A small (~202M) experimental language model trained from scratch on ancient primary texts, talking in Latin or Ancient Greek, running entirely in your browser via WebGPU (with single-threaded WASM fallback).
-    Your English is turned into Latin/Greek with a dictionary, and the reply is glossed back into rough English word by word. Weights are never downloaded unless you click <strong>Load model</strong>.</p>
+  <div class="specs" aria-label="Model specifications">
+    <span>~202M params</span>
+    <span>Dense + Engram</span>
+    <span>WebGPU / WASM</span>
+    <span>100% in-browser</span>
+    <span>Apache-2.0</span>
+  </div>
+  <p class="sub">Experimental ancient-language prose model trained from scratch on classical &amp; late-antique texts, running locally on your device.
+    Click or hover any generated Latin/Greek word for a dictionary lookup, or expand the rough gist below. Weights are never downloaded unless you click <strong>Load model</strong>.</p>
 
   <div class="bar">
     <label>Language <select id="lang"><option value="lat">Latin</option><option value="grc">Ancient Greek</option></select></label>
@@ -75,34 +103,39 @@ footer p { margin: 6px 0; }
   </div>
 
   <details id="examples" class="examples" open>
-    <summary>Recorded V10 + dictionary-gloss transcripts (real outputs, no download required)</summary>
-    <p class="examples-sub">Generated unmodified by this exact <code>q4_b16_asym</code> V10 model under shipping <code>sample_rp</code> decoding and the client-side dictionary composer/glosser, so visitors on phones or metered connections can inspect real behavior—including both natural EOS stops and a 256-token length cutoff—without downloading 340 MB.</p>
+    <summary>Recorded V10 outputs (no download required)</summary>
+    <p class="examples-sub">Unmodified outputs from this exact <code>q4_b16_asym</code> V10 model under shipping <code>sample_rp</code> decoding, including both natural EOS stops and a 256-token length cap. Click any word to inspect its dictionary entry.</p>
+    <div class="ex-tabs" role="tablist" aria-label="Recorded examples">
+      <button type="button" class="ex-tab" role="tab" aria-selected="true" data-ex="0">1 · Ancient Greek (35 tok)</button>
+      <button type="button" class="ex-tab" role="tab" aria-selected="false" data-ex="1">2 · Latin (139 tok)</button>
+      <button type="button" class="ex-tab" role="tab" aria-selected="false" data-ex="2">3 · Length cap / loop (256 tok)</button>
+    </div>
     <div class="examples-list">
-      <div class="turn">
-        <div class="lbl">Recorded example 1 · You</div><div class="en">Why do men seek wisdom?</div>
+      <div class="turn" data-ex-panel="0" data-lang="grc">
+        <div class="lbl">Recorded example 1 · Prompt</div><div class="en">Why do men seek wisdom?</div>
         <div class="lbl">Sent (Ancient Greek)</div><div class="anc">Διὰ τί ἄνδρες ζητοῦνται σοφίαν;</div>
         <div class="lbl">ancientGPT V10</div><div class="anc reply">Πάλιν εἰ οἱ σοφοὶ φιλοσοφίαν ἤνεγκαν· οὐ γὰρ οἴονται σοφοὺς εἶναι τοὺς φιλοσοφοῦντας, ἀλλ’ αὐτοὺς ἐξ ἀνάγκης οἴονται σοφούς.</div>
+        <div class="glossbar idle">Hover or click any Greek word above for its dictionary entry.</div>
         <div class="meta">recorded · q4_b16_asym · sample_rp (seed 9) · 35 tok (eos)</div>
-        <div class="lbl">Rough English (word-by-word dictionary gist)</div><div class="gist">Again if the wise carried love of knowledge not for think wise to be the loving knowledge, but them from force think wise.</div>
-        <div class="flags"><span>negation</span></div>
-        <div class="tbl"><details><summary>word by word</summary><div class="scroll"><table><tr><th>word</th><th>dictionary form</th><th>meaning</th></tr><tr><td>Πάλιν</td><td>πάλιν</td><td>again; back; backwards</td></tr><tr><td>εἰ</td><td>εἰ</td><td>if; whether; come now</td></tr><tr><td>οἱ</td><td>ὁ</td><td>following; famous; that venerable man</td></tr><tr><td>σοφοὶ</td><td>σοφός</td><td>wise; art; clever</td></tr><tr><td>φιλοσοφίαν</td><td>φιλοσοφία</td><td>love of knowledge; pursuit there of; speculation</td></tr><tr><td>ἤνεγκαν·</td><td>φέρω</td><td>carry; bring; bear</td></tr><tr><td>οὐ</td><td>οὐ</td><td>not; fact; statement</td></tr><tr><td>γὰρ</td><td>γάρ</td><td>for; yes; since</td></tr><tr><td>οἴονται</td><td>οἴομαι</td><td>think; expect; suspect</td></tr><tr><td>σοφοὺς</td><td>σοφός</td><td>wise; art; clever</td></tr><tr><td>εἶναι</td><td>εἰμί</td><td>be; exist; in being</td></tr><tr><td>τοὺς</td><td>ὁ</td><td>following; famous; that venerable man</td></tr><tr><td>φιλοσοφοῦντας</td><td>φιλοσοφέω</td><td>love knowledge; pursue it; quibble</td></tr><tr><td>ἀλλ’</td><td>ἀλλά</td><td>but; still; at least</td></tr><tr><td>αὐτοὺς</td><td>αὐτός</td><td>same; their; self</td></tr><tr><td>ἐξ</td><td>ἐκ</td><td>from out of; out of; forth from</td></tr><tr><td>ἀνάγκης</td><td>ἀνάγκη</td><td>force; constraint; necessity</td></tr><tr><td>οἴονται</td><td>οἴομαι</td><td>think; expect; suspect</td></tr><tr><td>σοφούς</td><td>σοφός</td><td>wise; art; clever</td></tr></table></div></details></div>
+        <details class="gist-box"><summary>Rough English gist (word-by-word dictionary)</summary><div class="gist">Again if the wise carried love of knowledge not for think wise to be the loving knowledge, but them from force think wise.</div><div class="flags"><span>negation</span></div></details>
+        <div class="tbl"><details><summary>word by word</summary><div class="scroll"><table><tr><th>word</th><th>dictionary form</th><th>meaning</th></tr><tr><td>Πάλιν</td><td>πάλιν</td><td>again; back; backwards</td></tr><tr><td>εἰ</td><td>εἰ</td><td>if; whether; come now</td></tr><tr><td>οἱ</td><td>ὁ</td><td>the</td></tr><tr><td>σοφοὶ</td><td>σοφός</td><td>wise; art; clever</td></tr><tr><td>φιλοσοφίαν</td><td>φιλοσοφία</td><td>love of knowledge; pursuit there of; speculation</td></tr><tr><td>ἤνεγκαν·</td><td>φέρω</td><td>carry; bring; bear</td></tr><tr><td>οὐ</td><td>οὐ</td><td>not; fact; statement</td></tr><tr><td>γὰρ</td><td>γάρ</td><td>for; yes; since</td></tr><tr><td>οἴονται</td><td>οἴομαι</td><td>think; expect; suspect</td></tr><tr><td>σοφοὺς</td><td>σοφός</td><td>wise; art; clever</td></tr><tr><td>εἶναι</td><td>εἰμί</td><td>be; exist</td></tr><tr><td>τοὺς</td><td>ὁ</td><td>the</td></tr><tr><td>φιλοσοφοῦντας</td><td>φιλοσοφέω</td><td>love knowledge; pursue it; quibble</td></tr><tr><td>ἀλλ’</td><td>ἀλλά</td><td>but; still; at least</td></tr><tr><td>αὐτοὺς</td><td>αὐτός</td><td>self; same; he/she/it</td></tr><tr><td>ἐξ</td><td>ἐκ</td><td>from out of; out of; forth from</td></tr><tr><td>ἀνάγκης</td><td>ἀνάγκη</td><td>force; constraint; necessity</td></tr><tr><td>οἴονται</td><td>οἴομαι</td><td>think; expect; suspect</td></tr><tr><td>σοφούς</td><td>σοφός</td><td>wise; art; clever</td></tr></table></div></details></div>
       </div>
-      <div class="turn">
-        <div class="lbl">Recorded example 2 · You</div><div class="en">What is the best life for a wise man?</div>
+      <div class="turn" data-ex-panel="1" data-lang="lat" hidden>
+        <div class="lbl">Recorded example 2 · Prompt</div><div class="en">What is the best life for a wise man?</div>
         <div class="lbl">Sent (Latin)</div><div class="anc">Quid est optima vita pro sapienti viro?</div>
         <div class="lbl">ancientGPT V10</div><div class="anc reply">Verum tamen ad propositum reuertamur. cum dicit: quoniam omnia uentura, quae ego adprobaui, mea sunt, sed non ita intellegenda sunt, ut sic intellegantur, cum facta esse referuntur, sicut nec illa, quae facta sunt, et ea, qua facta sunt, non ea, qua facienda sunt, sed ea, qua a se facta esse memorantur. unde etiam illud est in libro sapientiae: cum sit, inquit, omnia in omnibus, id est cum ipse dixerit: in illo uiuemus omnes, qui uitae huius uiuit interitus, et: cum uenerit, inquit, omnis sermo., steteritis, ut supra dixi, in</div>
+        <div class="glossbar idle">Hover or click any Latin word above for its dictionary entry.</div>
         <div class="meta">recorded · q4_b16_asym · sample_rp (seed 11) · 139 tok (eos)</div>
-        <div class="lbl">Rough English (word-by-word dictionary gist)</div><div class="gist">But are turned back yet to displayed (pass.). he/it says with/when: since all coming, which I are ⟨adprobaui⟩, my, but not thus understanded (pass.) are, so that thus are understanded, with/when commited (pass.) to be are brought, just as nor that, which commited (pass.) are, and she, by which commited (pass.) are, not she, by which commited (pass.) are, but she, by which from oneself commited (pass.) to be are mentioned. from where also that he/it is in book to wisdom: with/when, he/it says, all in to all, it may be is with/when himself says: in that all, who to life of this he/it lives ruin will live, and: he/it comes with/when, he/it says, every ⟨sermo⟩.,, so that you stand above I said, in</div>
-        <div class="flags"><span>unknown-words:2/89</span><span>negation</span></div>
+        <details class="gist-box"><summary>Rough English gist (word-by-word dictionary)</summary><div class="gist">But are turned back yet to displayed (pass.). he/it says with/when: since all coming, which I are ⟨adprobaui⟩, my, but not thus understanded (pass.) are, so that thus are understanded, with/when commited (pass.) to be are brought, just as nor that, which commited (pass.) are, and she, by which commited (pass.) are, not she, by which commited (pass.) are, but she, by which from oneself commited (pass.) to be are mentioned. from where also that he/it is in book to wisdom: with/when, he/it says, all in to all, it may be is with/when himself says: in that all, who to life of this he/it lives ruin will live, and: he/it comes with/when, he/it says, every ⟨sermo⟩.,, so that you stand above I said, in</div><div class="flags"><span>unknown-words:2/89</span><span>negation</span></div></details>
         <div class="tbl"><details><summary>word by word</summary><div class="scroll"><table><tr><th>word</th><th>dictionary form</th><th>meaning</th></tr><tr><td>Verum</td><td>verum</td><td>but; truth; reality</td></tr><tr><td>tamen</td><td>tamen</td><td>yet; nevertheless; still</td></tr><tr><td>ad</td><td>ad</td><td>up to; towards; near</td></tr><tr><td>propositum</td><td>propono</td><td>display; propose; relate</td></tr><tr><td>reuertamur</td><td>reverto</td><td>turn back; go back; return</td></tr><tr><td>cum</td><td>cum</td><td>together; jointly; along</td></tr><tr><td>dicit</td><td>dico</td><td>say; tell; declare</td></tr><tr><td>quoniam</td><td>quoniam</td><td>because; since; seeing that</td></tr><tr><td>omnia</td><td>omnis</td><td>all; every; each</td></tr><tr><td>uentura</td><td>venio</td><td>come; arrive</td></tr><tr><td>quae</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>ego</td><td>ego</td><td>myself</td></tr><tr><td>adprobaui</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>mea</td><td>meus</td><td>my; mine; of me</td></tr><tr><td>sunt</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>sed</td><td>sed</td><td>but; but also; yet</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>ita</td><td>ita</td><td>thus; therefore</td></tr><tr><td>intellegenda</td><td>intellego</td><td>understand; realize</td></tr><tr><td>sunt</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>sic</td><td>sic</td><td>thus; as follows; in another way</td></tr><tr><td>intellegantur</td><td>intellego</td><td>understand; realize</td></tr><tr><td>cum</td><td>cum</td><td>together; jointly; along</td></tr><tr><td>facta</td><td>facio</td><td>commit; do; make</td></tr><tr><td>esse</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>referuntur</td><td>refero</td><td>bring; carry back; again</td></tr><tr><td>sicut</td><td>sicut</td><td>just as; like; in same way</td></tr><tr><td>nec</td><td>nec</td><td>nor; not even</td></tr><tr><td>illa</td><td>ille</td><td>that; those</td></tr><tr><td>quae</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>facta</td><td>facio</td><td>commit; do; make</td></tr><tr><td>sunt</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>et</td><td>et</td><td>and; and even; even</td></tr><tr><td>ea</td><td>i</td><td>same; very same</td></tr><tr><td>qua</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>facta</td><td>facio</td><td>commit; do; make</td></tr><tr><td>sunt</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>ea</td><td>i</td><td>same; very same</td></tr><tr><td>qua</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>facienda</td><td>facio</td><td>commit; do; make</td></tr><tr><td>sunt</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>sed</td><td>sed</td><td>but; but also; yet</td></tr><tr><td>ea</td><td>i</td><td>same; very same</td></tr><tr><td>qua</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>a</td><td>a</td><td>from; after; ante</td></tr><tr><td>se</td><td></td><td>ones-self; each other; one another</td></tr><tr><td>facta</td><td>facio</td><td>commit; do; make</td></tr><tr><td>esse</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>memorantur</td><td>memoro</td><td>mention; remember; be mindful of</td></tr><tr><td>unde</td><td>unde</td><td>from where; whence; from what</td></tr><tr><td>etiam</td><td>etiam</td><td>also; even; and also</td></tr><tr><td>illud</td><td>ille</td><td>that; those</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr><tr><td>libro</td><td>liber</td><td>book; children; child</td></tr><tr><td>sapientiae</td><td>sapientia</td><td>wisdom; judgment; understanding</td></tr><tr><td>cum</td><td>cum</td><td>together; jointly; along</td></tr><tr><td>sit</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>inquit</td><td>inquam</td><td>say</td></tr><tr><td>omnia</td><td>omnis</td><td>all; every; each</td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr><tr><td>omnibus</td><td>omnis</td><td>all; every; each</td></tr><tr><td>id</td><td>i</td><td>same; very same</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>cum</td><td>cum</td><td>together; jointly; along</td></tr><tr><td>ipse</td><td>ips</td><td>himself; herself; itself</td></tr><tr><td>dixerit</td><td>dico</td><td>say; tell; declare</td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr><tr><td>illo</td><td>ille</td><td>that; those</td></tr><tr><td>uiuemus</td><td>vivo</td><td>live; be alive; survive</td></tr><tr><td>omnes</td><td>omnis</td><td>all; every; each</td></tr><tr><td>qui</td><td>qui</td><td>who; how so; in what way</td></tr><tr><td>uitae</td><td>vita</td><td>life; career; livelihood</td></tr><tr><td>huius</td><td>hic</td><td>here; this; in this place</td></tr><tr><td>uiuit</td><td>vivo</td><td>live; be alive; survive</td></tr><tr><td>interitus</td><td>interitus</td><td>ruin; violent; untimely death</td></tr><tr><td>et</td><td>et</td><td>and; and even; even</td></tr><tr><td>cum</td><td>cum</td><td>together; jointly; along</td></tr><tr><td>uenerit</td><td>venio</td><td>come; arrive</td></tr><tr><td>inquit</td><td>inquam</td><td>say</td></tr><tr><td>omnis</td><td>omnis</td><td>all; every; each</td></tr><tr><td>sermo</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>steteritis</td><td>sto</td><td>stand; stand still; stand firm</td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>supra</td><td>supra</td><td>above; beyond; more than</td></tr><tr><td>dixi</td><td>dico</td><td>say; tell; declare</td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr></table></div></details></div>
       </div>
-      <div class="turn">
-        <div class="lbl">Recorded example 3 · You</div><div class="en">Why do the gods send storms?</div>
+      <div class="turn" data-ex-panel="2" data-lang="lat" hidden>
+        <div class="lbl">Recorded example 3 · Prompt</div><div class="en">Why do the gods send storms?</div>
         <div class="lbl">Sent (Latin)</div><div class="anc">Cur dei tempestates mittunt?</div>
         <div class="lbl">ancientGPT V10</div><div class="anc reply">(7.) Traditio est quae traditur, cum aut per se aut per homines agitur. dum enim ad hoc respiciunt, ut credant, adserunt esse creaturam, per quam saluari per Christum. qua ratione ergo saluantur, si non ad salutem, sed ad perditionem uenire dicuntur? nam saluator non propter illorum perditionem, sed propter suam perditionem saluatus est. saluatoris autem generatio sic incipit: Si non ademisset illis saluatorem, non etiam esset, eum illi non audirent. data enim causa est, non eorum saluatoris. data ergo causa est, ut saluator hoc et saluator et saluator idoneum, quod in se sperauit, in illis saluandis saluator ostenderet. nam saluator ut hominem saluatorem saluare conpelleretur ostendit; saluatorem autem ut deum saluatorem uult intellegi, quia saluator saluatorem uult saluari. saluatorem autem propter saluatorem in eo non nominat, quia saluatorem illum facit, quia saluatoris officium impetrat, quod saluatoris causa saluatoris sufficere sibi postulat, quod quidem saluator saluator est, qui saluatorem uult salvari. saluator ergo saluatoris causa uenit saluatoris, ut saluatorem salvet, quia salu <span class="mut">[cut off at length limit]</span></div>
+        <div class="glossbar idle">Hover or click any Latin word above for its dictionary entry.</div>
         <div class="meta">recorded · q4_b16_asym · sample_rp (seed 7) · 256 tok (max_new)</div>
-        <div class="lbl">Rough English (word-by-word dictionary gist)</div><div class="gist">( 7. ) Traditio which is is handed over, with/when or through oneself or through persons is drove. while for they look back at to this, so that they may trust, they lay hands on to be electing, through than to save through Christ. by which are saved by/with reason therefore, if not to health, but to ⟨perditionem⟩ to come are said? for not will be saved because of of those ⟨perditionem⟩, but because of his ⟨perditionem⟩ saved (pass.) he/it is. ⟨saluatoris⟩ however generation begins thus: if not those ⟨saluatorem⟩, not also he/it would be, him that would withdraw not would hear. he/it is given (pass.) for by/with cause, not their ⟨saluatoris⟩. given (pass.) therefore by/with cause, so that will be saved this and will be saved and will be saved suitable is, that in oneself hoped for, in those saved (pass.) will be saved would show. for so that will be saved person ⟨saluatorem⟩ to save ⟨conpelleretur⟩ he/it shows; he/it wants ⟨saluatorem⟩ however so that god ⟨saluatorem⟩ to understand, because will be saved ⟨saluatorem⟩ he/it wants to save. ⟨saluatorem⟩ however because of ⟨saluatorem⟩ in by it not, because ⟨saluatorem⟩ that he/it commits, because ⟨saluatoris⟩ duty names obtains, that ⟨saluatoris⟩ by/with cause ⟨saluatoris⟩ to be sufficient to oneself demands, that indeed will be saved will be saved is, who ⟨saluatorem⟩ wants to save. therefore will be saved ⟨saluatoris⟩ by/with cause he/it came ⟨saluatoris⟩, so that ⟨saluatorem⟩ he/it may save, because ⟨salu⟩</div>
-        <div class="flags"><span>unknown-words:22/161</span><span>negation</span><span>numbers</span></div>
+        <details class="gist-box"><summary>Rough English gist (word-by-word dictionary)</summary><div class="gist">( 7. ) Traditio which is is handed over, with/when or through oneself or through persons is drove. while for they look back at to this, so that they may trust, they lay hands on to be electing, through than to save through Christ. by which are saved by/with reason therefore, if not to health, but to ⟨perditionem⟩ to come are said? for not will be saved because of of those ⟨perditionem⟩, but because of his ⟨perditionem⟩ saved (pass.) he/it is. ⟨saluatoris⟩ however generation begins thus: if not those ⟨saluatorem⟩, not also he/it would be, him that would withdraw not would hear. he/it is given (pass.) for by/with cause, not their ⟨saluatoris⟩. given (pass.) therefore by/with cause, so that will be saved this and will be saved and will be saved suitable is, that in oneself hoped for, in those saved (pass.) will be saved would show. for so that will be saved person ⟨saluatorem⟩ to save ⟨conpelleretur⟩ he/it shows; he/it wants ⟨saluatorem⟩ however so that god ⟨saluatorem⟩ to understand, because will be saved ⟨saluatorem⟩ he/it wants to save. ⟨saluatorem⟩ however because of ⟨saluatorem⟩ in by it not, because ⟨saluatorem⟩ that he/it commits, because ⟨saluatoris⟩ duty names obtains, that ⟨saluatoris⟩ by/with cause ⟨saluatoris⟩ to be sufficient to oneself demands, that indeed will be saved will be saved is, who ⟨saluatorem⟩ wants to save. therefore will be saved ⟨saluatoris⟩ by/with cause he/it came ⟨saluatoris⟩, so that ⟨saluatorem⟩ he/it may save, because ⟨salu⟩</div><div class="flags"><span>unknown-words:22/161</span><span>negation</span><span>numbers</span></div></details>
         <div class="tbl"><details><summary>word by word</summary><div class="scroll"><table><tr><th>word</th><th>dictionary form</th><th>meaning</th></tr><tr><td>7</td><td>7</td><td>7</td></tr><tr><td>Traditio</td><td>Traditio</td><td>Traditio</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>quae</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>traditur</td><td>trado</td><td>hand over; surrender; deliver</td></tr><tr><td>cum</td><td>cum</td><td>together; jointly; along</td></tr><tr><td>aut</td><td>aut</td><td>or; rather; else</td></tr><tr><td>per</td><td>per</td><td>through; during; by means of</td></tr><tr><td>se</td><td></td><td>ones-self; each other; one another</td></tr><tr><td>aut</td><td>aut</td><td>or; rather; else</td></tr><tr><td>per</td><td>per</td><td>through; during; by means of</td></tr><tr><td>homines</td><td>homo</td><td>person; man; human being</td></tr><tr><td>agitur</td><td>ago</td><td>drive; urge; conduct</td></tr><tr><td>dum</td><td>dum</td><td>while; as long as; until</td></tr><tr><td>enim</td><td>enim</td><td>namely; indeed; in fact</td></tr><tr><td>ad</td><td>ad</td><td>up to; towards; near</td></tr><tr><td>hoc</td><td>hic</td><td>here; this; in this place</td></tr><tr><td>respiciunt</td><td>respicio</td><td>look back at; gaze at; consider</td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>credant</td><td>credo</td><td>trust; entrust; commit</td></tr><tr><td>adserunt</td><td>adsero</td><td>lay hands on; grasp; assert</td></tr><tr><td>esse</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>creaturam</td><td>creo</td><td>elect; create; bring into being</td></tr><tr><td>per</td><td>per</td><td>through; during; by means of</td></tr><tr><td>quam</td><td>quam</td><td>how; how much</td></tr><tr><td>saluari</td><td>salvo</td><td>save</td></tr><tr><td>per</td><td>per</td><td>through; during; by means of</td></tr><tr><td>Christum</td><td>christus</td><td>christ</td></tr><tr><td>qua</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>ratione</td><td>ratio</td><td>reason; account; reckoning</td></tr><tr><td>ergo</td><td>ergo</td><td>therefore; well; now</td></tr><tr><td>saluantur</td><td>salvo</td><td>save</td></tr><tr><td>si</td><td>si</td><td>if only; whether</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>ad</td><td>ad</td><td>up to; towards; near</td></tr><tr><td>salutem</td><td>salus</td><td>health; prosperity; good wish</td></tr><tr><td>sed</td><td>sed</td><td>but; but also; yet</td></tr><tr><td>ad</td><td>ad</td><td>up to; towards; near</td></tr><tr><td>perditionem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>uenire</td><td>venio</td><td>come; arrive</td></tr><tr><td>dicuntur</td><td>dico</td><td>say; tell; declare</td></tr><tr><td>nam</td><td>nam</td><td>for instance</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>propter</td><td>propter</td><td>on account of; near; by means of</td></tr><tr><td>illorum</td><td>ille</td><td>that; those</td></tr><tr><td>perditionem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>sed</td><td>sed</td><td>but; but also; yet</td></tr><tr><td>propter</td><td>propter</td><td>on account of; near; by means of</td></tr><tr><td>suam</td><td>svus</td><td>his; her; one&#x27;s</td></tr><tr><td>perditionem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>saluatus</td><td>salvo</td><td>save</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>autem</td><td>autem</td><td>but; contrary; while</td></tr><tr><td>generatio</td><td>generatio</td><td>generation; action; process of procreating</td></tr><tr><td>sic</td><td>sic</td><td>thus; as follows; in another way</td></tr><tr><td>incipit</td><td>incipio</td><td>begin; start; undertake</td></tr><tr><td>Si</td><td>si</td><td>if only; whether</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>ademisset</td><td>adimo</td><td>withdraw; take away; carry off</td></tr><tr><td>illis</td><td>ille</td><td>that; those</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>etiam</td><td>etiam</td><td>also; even; and also</td></tr><tr><td>esset</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>eum</td><td>i</td><td>same; very same</td></tr><tr><td>illi</td><td>ille</td><td>that; those</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>audirent</td><td>audio</td><td>hear; listen; accept</td></tr><tr><td>data</td><td>do</td><td>give; dedicate; sell</td></tr><tr><td>enim</td><td>enim</td><td>namely; indeed; in fact</td></tr><tr><td>causa</td><td>causa</td><td>cause; reason; motive</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>eorum</td><td>i</td><td>same; very same</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>data</td><td>do</td><td>give; dedicate; sell</td></tr><tr><td>ergo</td><td>ergo</td><td>therefore; well; now</td></tr><tr><td>causa</td><td>causa</td><td>cause; reason; motive</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>hoc</td><td>hic</td><td>here; this; in this place</td></tr><tr><td>et</td><td>et</td><td>and; and even; even</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>et</td><td>et</td><td>and; and even; even</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>idoneum</td><td>idoneus</td><td>suitable; appropriate; adequate</td></tr><tr><td>quod</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr><tr><td>se</td><td></td><td>ones-self; each other; one another</td></tr><tr><td>sperauit</td><td>spero</td><td>hope for; trust; look forward to</td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr><tr><td>illis</td><td>ille</td><td>that; those</td></tr><tr><td>saluandis</td><td>salvo</td><td>save</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>ostenderet</td><td>ostendo</td><td>show; reveal; make clear</td></tr><tr><td>nam</td><td>nam</td><td>for instance</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>hominem</td><td>homo</td><td>person; man; human being</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>saluare</td><td>salvo</td><td>save</td></tr><tr><td>conpelleretur</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>ostendit</td><td>ostendo</td><td>show; reveal; make clear</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>autem</td><td>autem</td><td>but; contrary; while</td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>deum</td><td>deus</td><td>god; divine essence; being</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>uult</td><td>volo</td><td>want; wish; prefer</td></tr><tr><td>intellegi</td><td>intellego</td><td>understand; realize</td></tr><tr><td>quia</td><td>quia</td><td>because</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>uult</td><td>volo</td><td>want; wish; prefer</td></tr><tr><td>saluari</td><td>salvo</td><td>save</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>autem</td><td>autem</td><td>but; contrary; while</td></tr><tr><td>propter</td><td>propter</td><td>on account of; near; by means of</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>in</td><td>in</td><td>in accordance with; regard to; case of</td></tr><tr><td>eo</td><td>i</td><td>same; very same</td></tr><tr><td>non</td><td>non</td><td>not; by no means</td></tr><tr><td>nominat</td><td>nomino</td><td>name; call</td></tr><tr><td>quia</td><td>quia</td><td>because</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>illum</td><td>ille</td><td>that; those</td></tr><tr><td>facit</td><td>facio</td><td>commit; do; make</td></tr><tr><td>quia</td><td>quia</td><td>because</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>officium</td><td>officium</td><td>duty; obligation; kindness</td></tr><tr><td>impetrat</td><td>impetro</td><td>obtain; procure; succeed</td></tr><tr><td>quod</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>causa</td><td>causa</td><td>cause; reason; motive</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>sufficere</td><td>sufficio</td><td>be sufficient; suffice; stand up to</td></tr><tr><td>sibi</td><td></td><td>ones-self; each other; one another</td></tr><tr><td>postulat</td><td>postulo</td><td>demand; claim; require</td></tr><tr><td>quod</td><td>qu</td><td>of which kind; degree; person</td></tr><tr><td>quidem</td><td>quidem</td><td>indeed; certainly; even</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>est</td><td>sum</td><td>be; highest; top of</td></tr><tr><td>qui</td><td>qui</td><td>who; how so; in what way</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>uult</td><td>volo</td><td>want; wish; prefer</td></tr><tr><td>salvari</td><td>salvo</td><td>save</td></tr><tr><td>saluator</td><td>salvo</td><td>save</td></tr><tr><td>ergo</td><td>ergo</td><td>therefore; well; now</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>causa</td><td>causa</td><td>cause; reason; motive</td></tr><tr><td>uenit</td><td>venio</td><td>come; arrive</td></tr><tr><td>saluatoris</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>ut</td><td>ut</td><td>in order that; how; while</td></tr><tr><td>saluatorem</td><td></td><td><span class="mut">unknown</span></td></tr><tr><td>salvet</td><td>salvo</td><td>save</td></tr><tr><td>quia</td><td>quia</td><td>because</td></tr><tr><td>salu</td><td></td><td><span class="mut">unknown</span></td></tr></table></div></details></div>
       </div>
     </div>
@@ -111,13 +144,22 @@ footer p { margin: 6px 0; }
   <div id="log"></div>
 
   <div class="compose">
-    <textarea id="enIn" rows="2" placeholder="Ask something in English, e.g. Why do the gods send storms?"></textarea>
-    <div class="lbl">Sent to the model as <span id="langName">Latin</span> <span class="mut">(automatic; you may edit)</span></div>
-    <textarea id="ancIn" rows="1" placeholder="…"></textarea>
+    <div class="starters" aria-label="Starter prompts">
+      <span class="starters-lbl">Try:</span>
+      <button type="button" class="chip" data-lang="lat" data-anc="Quid est virtus?"><span class="tag">LA</span>Quid est virtus?</button>
+      <button type="button" class="chip" data-lang="lat" data-anc="De natura caeli et terrae."><span class="tag">LA</span>De natura caeli et terrae.</button>
+      <button type="button" class="chip" data-lang="grc" data-anc="Τί ἐστιν ἡ σοφία;"><span class="tag">GRC</span>Τί ἐστιν ἡ σοφία;</button>
+      <button type="button" class="chip" data-lang="lat" data-en="What is the nature of time?"><span class="tag">EN→LA</span>What is the nature of time?</button>
+      <button type="button" class="chip" data-lang="grc" data-en="Why do men seek wisdom?"><span class="tag">EN→GRC</span>Why do men seek wisdom?</button>
+    </div>
+    <textarea id="enIn" rows="2" placeholder="Optional English prompt (auto-composed to Latin/Greek below), or type Latin/Greek directly below…"></textarea>
+    <div class="lbl">Prompt sent to V10 (<span id="langName">Latin</span> <span class="mut">· editable</span>)</div>
+    <textarea id="ancIn" rows="1" placeholder="Type Latin or Ancient Greek directly, or pick a starter above…"></textarea>
     <div class="bar">
       <button id="send" class="primary" disabled>Send</button>
       <button id="stop" disabled>Stop</button>
-      <span id="hint" class="status">Load the model first (or browse the recorded transcripts above).</span>
+      <label class="status">Length <select id="maxNew" title="Maximum tokens to generate"><option value="64">Short (64)</option><option value="128" selected>Medium (128)</option><option value="256">Long (256)</option></select></label>
+      <span id="hint" class="status">Load the model first (or browse the recorded outputs above).</span>
     </div>
   </div>
 
@@ -137,6 +179,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const NAMES = { lat: "Latin", grc: "Ancient Greek" };
 const qs = new URLSearchParams(location.search);
 if (qs.get("variant")) $("variant").value = qs.get("variant");
+if (qs.get("maxNew") && ["64", "128", "256"].includes(qs.get("maxNew"))) $("maxNew").value = qs.get("maxNew");
 
 const lexes = {};
 let cfgPromise = null;
@@ -160,8 +203,8 @@ function updateLoadLabel() {
 updateLoadLabel();
 
 function ctxSummary() {
-  if (!handle) return "Load the model first (or browse the recorded transcripts above).";
-  if (busy) return "Thinking…";
+  if (!handle) return "Load the model first (or browse the recorded outputs above).";
+  if (busy) return "Generating…";
   const used = handle.chat.historyIds.length;
   return used ? `History: ${used}/${handle.maxContext} tokens` : "Ready";
 }
@@ -180,6 +223,16 @@ function addSystemNote(msg) {
   $("log").appendChild(note);
 }
 
+function setLang(l) {
+  if ($("lang").value === l) return;
+  $("lang").value = l;
+  $("langName").textContent = NAMES[l];
+  if (handle && handle.chat.turns.length > 0) {
+    resetChat(handle);
+    addSystemNote(`Switched to ${NAMES[l]} (started new conversation).`);
+  }
+}
+
 async function recompose() {
   const seq = ++composeSeq;
   const en = $("enIn").value.trim();
@@ -195,7 +248,9 @@ async function recompose() {
 let t0;
 $("enIn").addEventListener("input", () => { ancEdited = false; clearTimeout(t0); t0 = setTimeout(recompose, 250); refreshButtons(); });
 $("ancIn").addEventListener("input", () => { ancEdited = true; refreshButtons(); });
-$("enIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!$("send").disabled) send(); } });
+const onEnterSend = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!$("send").disabled) send(); } };
+$("enIn").addEventListener("keydown", onEnterSend);
+$("ancIn").addEventListener("keydown", onEnterSend);
 $("variant").addEventListener("change", updateLoadLabel);
 $("lang").addEventListener("change", () => {
   $("langName").textContent = NAMES[lang()];
@@ -206,6 +261,117 @@ $("lang").addEventListener("change", () => {
   }
   recompose();
   refreshButtons();
+});
+
+// Starter prompt chips
+document.querySelectorAll(".chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const l = btn.dataset.lang || "lat";
+    setLang(l);
+    if (btn.dataset.anc) {
+      $("enIn").value = "";
+      $("ancIn").value = btn.dataset.anc;
+      ancEdited = true;
+      refreshButtons();
+      $("ancIn").focus();
+    } else if (btn.dataset.en) {
+      $("enIn").value = btn.dataset.en;
+      ancEdited = false;
+      recompose();
+      refreshButtons();
+      $("enIn").focus();
+    }
+  });
+});
+
+// Recorded example tabs
+document.querySelectorAll(".ex-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const id = tab.dataset.ex;
+    document.querySelectorAll(".ex-tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.ex === id)));
+    document.querySelectorAll("[data-ex-panel]").forEach((p) => { p.hidden = p.dataset.exPanel !== id; });
+  });
+});
+
+// Interactive word-by-word gloss decoration
+function renderGlossBar(bar, w) {
+  if (!w) return;
+  bar.classList.remove("idle");
+  const meaning = w.known
+    ? esc((w.senses || []).slice(0, 3).join("; ")) || '<span class="mut">no gloss</span>'
+    : '<span class="mut">not in lexicon</span>';
+  const lem = w.lemma && w.lemma !== w.form ? `<span class="g-lem">(${esc(w.lemma)})</span>` : "";
+  bar.innerHTML = `<span class="g-form">${esc(w.form)}</span>${lem}<span>${meaning}</span>`;
+}
+
+function decorateReplyWords(replyEl, glossBar, rawText, words, suffixHtml = "") {
+  if (!rawText || !words || !words.length) return;
+  let html = "", pos = 0;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const idx = rawText.indexOf(w.form, pos);
+    if (idx < 0) continue;
+    if (idx > pos) html += esc(rawText.slice(pos, idx));
+    html += `<button type="button" class="gw${w.known ? "" : " unk"}" data-i="${i}">${esc(w.form)}</button>`;
+    pos = idx + w.form.length;
+  }
+  if (pos < rawText.length) html += esc(rawText.slice(pos));
+  replyEl.innerHTML = html + suffixHtml;
+
+  let pinned = -1;
+  const setActive = (idx) => {
+    replyEl.querySelectorAll(".gw.active").forEach((b) => b.classList.remove("active"));
+    if (idx >= 0) {
+      const b = replyEl.querySelector(`.gw[data-i="${idx}"]`);
+      if (b) b.classList.add("active");
+    }
+  };
+  replyEl.addEventListener("pointerover", (e) => {
+    const b = e.target.closest(".gw");
+    if (!b || pinned >= 0) return;
+    renderGlossBar(glossBar, words[Number(b.dataset.i)]);
+  });
+  replyEl.addEventListener("focusin", (e) => {
+    const b = e.target.closest(".gw");
+    if (!b || pinned >= 0) return;
+    renderGlossBar(glossBar, words[Number(b.dataset.i)]);
+  });
+  replyEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".gw");
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    if (pinned === i) {
+      pinned = -1;
+      setActive(-1);
+    } else {
+      pinned = i;
+      setActive(i);
+      renderGlossBar(glossBar, words[i]);
+    }
+  });
+}
+
+// Enhance recorded examples with interactive word lookup from their existing tables (0 extra fetches)
+document.querySelectorAll("[data-ex-panel]").forEach((panel) => {
+  const replyEl = panel.querySelector(".reply");
+  const glossBar = panel.querySelector(".glossbar");
+  const rows = panel.querySelectorAll(".tbl table tr");
+  if (!replyEl || !glossBar || rows.length < 2) return;
+  const words = [];
+  for (let i = 1; i < rows.length; i++) {
+    const cells = rows[i].querySelectorAll("td");
+    if (cells.length < 3) continue;
+    const form = cells[0].textContent;
+    const lemma = cells[1].textContent;
+    const meaning = cells[2].textContent.trim();
+    const known = meaning !== "unknown" && meaning !== "";
+    words.push({ form, lemma, senses: known ? meaning.split("; ") : [], known });
+  }
+  const mutEl = replyEl.querySelector(".mut");
+  const suffixHtml = mutEl ? " " + mutEl.outerHTML : "";
+  if (mutEl) mutEl.remove();
+  const rawText = replyEl.textContent.trimEnd();
+  decorateReplyWords(replyEl, glossBar, rawText, words, suffixHtml);
 });
 
 $("load").onclick = async () => {
@@ -279,31 +445,53 @@ async function send() {
 
   const turn = document.createElement("div");
   turn.className = "turn";
-  turn.innerHTML = (en ? `<div class="lbl">You</div><div class="en">${esc(en)}</div>` : "") +
+  turn.innerHTML = (en ? `<div class="lbl">Prompt</div><div class="en">${esc(en)}</div>` : "") +
     `<div class="lbl">Sent (${NAMES[l]})</div><div class="anc">${esc(q)}</div>` +
     `<div class="lbl">ancientGPT V10</div><div class="anc reply">…</div>` +
-    `<div class="meta"></div>` +
-    `<div class="lbl">Rough English</div><div class="gist mut">(after the reply)</div><div class="flags"></div><div class="tbl"></div>`;
+    `<div class="glossbar idle" hidden>Hover or click any ${NAMES[l]} word above for its dictionary entry.</div>` +
+    `<div class="meta">Starting generation…</div>` +
+    `<details class="gist-box" hidden><summary>Rough English gist (word-by-word dictionary)</summary><div class="gist mut">(after the reply)</div><div class="flags"></div></details>` +
+    `<div class="tbl"></div>`;
   $("log").appendChild(turn);
   turn.scrollIntoView({ behavior: "smooth", block: "end" });
   $("enIn").value = ""; $("ancIn").value = ""; ancEdited = false;
 
   const replyEl = turn.querySelector(".reply");
+  const glossBar = turn.querySelector(".glossbar");
   const metaEl = turn.querySelector(".meta");
+  const gistBox = turn.querySelector(".gist-box");
   try {
     const seedParam = qs.get("seed");
-    const genOpts = { maxNew: 256, onToken: (txt) => { replyEl.textContent = txt; } };
+    const maxNew = Number(qs.get("maxNew") || $("maxNew").value || 128);
+    let streamToks = 0, firstTokAt = 0;
+    const genOpts = {
+      maxNew,
+      onToken: (txt) => {
+        streamToks++;
+        if (!firstTokAt) firstTokAt = performance.now();
+        replyEl.textContent = txt;
+        const dt = (performance.now() - firstTokAt) / 1000;
+        const rate = dt > 0.25 ? ` · ${(streamToks / dt).toFixed(1)} tok/s` : "";
+        metaEl.textContent = `Generating… ${streamToks}/${maxNew} tok${rate}`;
+      },
+    };
     if (seedParam !== null) genOpts.seed = Number(seedParam);
 
     const r = await generate(handle, l, q, genOpts);
-    replyEl.textContent = r.text || "(no answer)";
-    if (r.stopReason === "max_new") replyEl.insertAdjacentHTML("beforeend", ' <span class="mut">[cut off at length limit]</span>');
-    else if (r.stopReason === "stopped") replyEl.insertAdjacentHTML("beforeend", ' <span class="mut">[stopped]</span>');
-    else if (r.stopReason === "context_limit") replyEl.insertAdjacentHTML("beforeend", ' <span class="warn">[2,048-token context limit]</span>');
+    let suffixHtml = "";
+    if (r.stopReason === "max_new") suffixHtml = ' <span class="mut">[cut off at length limit]</span>';
+    else if (r.stopReason === "stopped") suffixHtml = ' <span class="mut">[stopped]</span>';
+    else if (r.stopReason === "context_limit") suffixHtml = ' <span class="warn">[2,048-token context limit]</span>';
+    replyEl.innerHTML = esc(r.text || "(no answer)") + suffixHtml;
 
     const tg = performance.now();
     const g = await gloss(r.text, l, await lex(l));
     const glossMs = Math.round(performance.now() - tg);
+
+    if (r.text && g.words.length) {
+      glossBar.hidden = false;
+      decorateReplyWords(replyEl, glossBar, r.text, g.words, suffixHtml);
+    }
 
     const tps = r.timings?.tokPerSec != null ? `${r.timings.tokPerSec.toFixed(1)} tok/s` : "n/a";
     const first = r.timings?.firstTokenMs != null ? `${Math.round(r.timings.firstTokenMs)} ms first` : "";
@@ -321,6 +509,7 @@ async function send() {
     gEl.textContent = g.gist || "(nothing to gloss)";
     gEl.classList.remove("mut");
     turn.querySelector(".flags").innerHTML = g.flags.filter((f) => f !== "question").map((f) => `<span>${esc(f)}</span>`).join("");
+    gistBox.hidden = false;
     turn.querySelector(".tbl").innerHTML = wordTable(g.words);
   } catch (e) {
     console.error(e);

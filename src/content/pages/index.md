@@ -16,7 +16,7 @@ This is my personal research lab, where I work with AI assistants to build the c
 *A pass requires a clean exit and a nonempty waveform. Functional coverage remains unmeasured, and the models use different quantization recipes.*
 [Project →](/projects/verilog-testbench-pipeline/)
 
-**GPU job scheduler.** A queue for a shared two-GPU workstation with per-job resource limits, approvals, and reboot recovery. The first week’s snapshot recorded 325 submissions.
+**GPU job scheduler.** A queue for a shared two-GPU workstation with per-job resource limits, approvals, and reboot recovery. The three-week snapshot recorded 1,045 regular submissions.
 *Approvals are cooperative. They depend on users and agents submitting jobs through the queue.*
 [Project →](/projects/gpu-scheduler/)
 

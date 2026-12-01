@@ -4,7 +4,7 @@ summary: A deterministic daemon that wakes short-lived AI agents from durable st
 status: Complete
 order: 5
 area: infrastructure
-metric: "533 agent wakes in 5.92 days"
+metric: "1,959 agent wakes in 20.71 days"
 tags: [Python (stdlib), SQLite, systemd, event sourcing]
 repo: null
 claims: [labctl-wakes, labctl-size, labctl-wakes-detail, labctl-guardrails]
@@ -28,24 +28,31 @@ I run several research projects at once, with AI coding agents doing all of the 
   - The result is written before state is updated.
   - Agent processes survive a daemon restart.
   - The daemon tells a reboot apart from a crash.
-  - Unacknowledged messages are redelivered.
+  - Unacknowledged messages are redelivered, and lingering background processes are stopped after a 60-second grace period once a wake writes its final result.
   - Three failures in a row put an agent on hold and ask me for a decision.
+- **Wake chaining and quiet deliveries.**
+  - A wake that exits with `continue` schedules a `continue_work` follow-up on the next tick, charged to its directive's wake budget and capped at 6 consecutive wakes (2 when unattributed).
+  - Informational `fyi` events (such as closed sub-tasks or clean GPU finishes while dependent or soon-to-finish work within a 1-hour horizon is still live) wait for and are acknowledged by the next real wake instead of triggering one on their own.
+  - A 5-minute sweep checks for active directives idle past 4 hours (`shadow` mode alerts the director; `on` mode nudges up to 2 times) and reports exhausted wake budgets.
 - **Fault injection.** A test hook kills a wake right after a named operation. Scenario tests then check that the system recovers.
 - **Guard rails.**
   - At most two live agents, and one per repository.
-  - A usage budget gate.
-  - Agents can't push to git, and get GPU access only through [gpuq](/projects/gpu-scheduler/).
+  - A usage budget gate: headless Claude wakes emit utilization events (`stream-json`) to keep readings current, with a bounded fallback allowance of 6 blind wakes when a five-hour reading is stale or post-reset and at least 25 percentage points below the priority threshold.
+  - Agents can't push to git, and get GPU access only through [gpuq](/projects/gpu-scheduler/); sandboxed wakes route mutating `gpuq` commands through a daemon relay (`labctl gpuq`) that enforces job ownership and caps self-releases at 2 per experiment per 24 hours.
   - A read-only web status board bound to localhost.
-  - Per-directive wake budgets (default 12; running out raises a decision for me), time-limited path grants for file access, and limited-use notify tokens that let a detached job (such as a GPU run) send a normal-priority message to one named agent.
+  - Per-directive wake budgets (default 12; running out raises a decision for me), time-limited path grants for file access (10 minutes to 14 days, honoured in post-wake scope checks), and limited-use notify tokens (1–20 uses) that let a detached job (such as a GPU run) send a normal-priority message to one named agent.
 
 ## Results
 
 | Measure | Value |
 |---|---:|
-| Agent wakes, 2026-11-10 07:00 to 2026-11-16 05:00 UTC (5.9 days) | 533 |
-| GPU-job-completion wakes | 79 |
-| Code | about 7,000 lines of standard-library Python (7,049 in the `labctl` package, counted 2026-11-19) |
-| Tests | 428 test functions (counted 2026-11-19; suite not re-run for this count) |
+| Agent wakes, 2026-11-10 07:00 to 2026-12-01 00:00 UTC (20.71 days) | 1,959 |
+| GPU-only wakes (sole trigger: finished GPU job) | 223 |
+| Directives completed (DONE) | 476 |
+| Code | 8,104 lines of standard-library Python in the `labctl` package (counted 2026-12-01) |
+| Tests | 527 test functions / 608 collected pytest cases (608 passed on 2026-11-30) |
+
+The two charts below come from the initial 5.92-day baseline (533 wakes, 2026-11-10 07:00 to 2026-11-16 05:00 UTC), recorded before the streamlining changes.
 
 <figure data-chart="labctl-wakes-role"></figure>
 
@@ -59,7 +66,7 @@ I run several research projects at once, with AI coding agents doing all of the 
 
 ## Limits
 
-- **Young.** It had run for about a week when these numbers were taken. The "before" metrics are a baseline for a planned streamlining pass, not a record of long-term reliability.
+- **Short run.** The cumulative wake counts cover about three weeks (2026-11-10 to 2026-11-30); the two breakdown charts above are from the initial 5.92-day baseline before the streamlining changes, not a record of long-term reliability.
 - **Same-user process model.** Agents run as the same OS user, so the guard rails are policy, not isolation. Prompt injection is a known, unmitigated risk.
 - **Not built yet.** Several designed features are not built: quotas, session resume and a randomized chaos suite.
 
