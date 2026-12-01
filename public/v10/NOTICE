@@ -1,0 +1,18 @@
+Ancient Corpus V10 (`ancient-corpus-v10`)
+Target license for model weights, inference code, tokenizer, and JS/ONNX runtime: Apache-2.0.
+Fallback note: Pretraining corpus `r5` contains CC BY-SA 3.0/4.0 digital editions (79.2% of words / 72.5% of tokens). If final release review concludes ShareAlike attaches to trained weights, the fallback license for the weights is CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Upstream Source Attributions (preserved in full regardless of weights license):
+- Open Greek and Latin (OGL) / Perseus Digital Library: Patrologia Latina (`ogl-pl`, CC BY-SA 4.0), Corpus Scriptorum Ecclesiasticorum Latinorum (`ogl-csel`, CC BY-SA 4.0), OGL Greek (`ogl-greek`, CC BY-SA 4.0), First1KGreek (`a2-First1KGreek`, CC BY-SA 4.0). Text cleaned, tokenized, and packed for training.
+- Altägyptisches Wörterbuch (AED / BBAW) & Thesaurus Linguae Aegyptiae (TLA): CC BY-SA 4.0 transliteration/lemma data.
+- Epigraphic Database Heidelberg (EDH): CC BY-SA 4.0 restored Latin epigraphic text.
+- Menota (Medieval Nordic Text Archive): CC BY-SA 4.0 normalized Old Norse/Nordic texts (MUFI entities resolved).
+- SARIT (Search and Retrieval of Indic Texts): CC BY-SA 3.0 / 4.0 Sanskrit editions (AVP Research Foundation / SARIT contributors).
+- ORACC (Open Richly Annotated Cuneiform Corpus): CC0 and mixed CC0+CC BY-SA 3.0 cuneiform transliterations (including State Archives of Assyria Online / SAAO, Assyrian and Babylonian Scholarly Editions, and Neo-Assyrian Text Corpus Project / NATCP).
+- Duke Databank of Documentary Papyri (DDbDP), Digital Corpus of Literary Papyri (DCLP), and papyri.info: "(c) Duke Databank of Documentary Papyri. This work is licensed under a Creative Commons Attribution 3.0 License" (CC BY 3.0) and CC BY documentary/literary papyri.
+- Coptic Scriptorium: CC BY 4.0 / CC BY annotated, normalized, and segmented Coptic corpora.
+- Digital Syriac Corpus (Oxford, Brigham Young University, Vanderbilt, Texas A&M; TEI XML encoding by James E. Walters et al.; Syriac transcriptions by David G. K. Taylor et al.): CC BY 4.0 and CC BY + PDM (https://creativecommons.org/licenses/by/4.0/).
+- Classical Project Gutenberg Latin subset (T293 SFT only, 173 train rows): Public domain in the USA.
+- Teacher-written SFT user turns only (T281 reverse-SFT, prompts only; assistant turns are attested r5 passages): Qwen 3.8 27B (Apache-2.0), stock Gemma 4 26B-A4B (Apache-2.0), Pantheon Gemma 4 26B-A4B (director-admitted record).
+- `onnxruntime-web` / `onnxruntime-node` (when installed separately by downstream apps): MIT License.
+- Note on companion lexicon gloss shards (if paired in web UIs outside this model package): LSJ Greek gloss shards derived from PerseusDL/lexica remain CC BY-SA 4.0; Latin lexicon from Whitaker's Words (original free-use notice; Python port MIT); Greek form analyses via Morpheus (repo MPL-2.0; stemlib license unconfirmed).

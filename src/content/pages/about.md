@@ -12,7 +12,7 @@ I build and evaluate systems spanning machine learning, hardware, and verificati
 Everything here runs on hardware I set up and operate myself:
 
 - **One workstation.** An AMD Radeon AI PRO R9700 (32 GB, ROCm) and an NVIDIA RTX 4060 Ti (8 GB, CUDA), sharing a Ryzen 9 5900X.
-- **FPGA boards.** A PYNQ-Z2 (Zynq-7020) for the hardware-in-the-loop project. For the 2024 CPU, a Nexys A7 (Artix-7) and a Real Digital Boolean Board (Spartan-7).
+- **FPGA boards.** A Nexys A7 (Artix-7) and a Real Digital Boolean Board (Spartan-7) for the 2024 CPU, plus a PYNQ-Z2 (Zynq-7020) for ongoing FPGA experiments.
 - **Software.** Ubuntu, systemd services, llama.cpp and vLLM for inference, and PyTorch for training.
 
 ## How I use AI agents
