@@ -15,6 +15,7 @@ const H = `h${level}` as 'h2' | 'h3';
   <div class="c-main">
     <H class="t"><a href={href}>{head}<span class="nw">{last}<span class="arr" aria-hidden="true">→</span></span></a></H>
     {text && <p class="d">{text}</p>}
+    <slot />
     {tags.length > 0 && <ul class="tags" aria-label="Technologies">{tags.map((t) => <li>{t}</li>)}</ul>}
     {caveat && <p class="cv"><span class="cv-l">Caveat</span>{splitCaveat(caveat)}</p>}
   </div>
