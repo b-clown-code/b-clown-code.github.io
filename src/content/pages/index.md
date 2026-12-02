@@ -1,7 +1,7 @@
 ---
 title: Systems and ML Portfolio
 description: Language model development, research automation, and programmable hardware.
-claims: [vl-distributed, nb-s2, nb-klm, corpus-v10, corpus-v10-browser, gpuq-features, cpu-design, cpu-isa]
+claims: [vl-distributed, nb-s2, nb-llm3001, memory-dual-mode, rocm-liger, rocm-baseline, corpus-v10, corpus-v10-browser, gpuq-features, cpu-design, cpu-isa]
 ---
 
 # Selected projects
@@ -14,11 +14,17 @@ Early runs supplied examples for fine-tuning the models that wrote the next batc
 
 [Pipeline architecture and generator results](/projects/verilog-testbench-pipeline/)
 
-## Language model memory and compression
+## Language model memory
 
-**Learned memory for frozen models.** A trainable memory component supplied new information to a language model while its original weights stayed fixed. The experiments varied the stored information and the question to test when the model used the memory. It reproduced the stored answers in the initial tests, then gave those same answers to unrelated questions. The memory could steer responses. Selective recall remains unresolved.
+How can a language model use something it learned earlier without rereading it in the prompt or retraining its base weights? Experiments tested two ways to pass information into a frozen model: a learned signal from another model and an external memory connected to the model’s internal state. The memory could make the model reproduce a stored answer. It also produced that answer when the question changed. Matching the right memory to the right question remains unresolved.
 
-**Recovering predictive performance after compression.** Replacing a weight matrix with a low-rank approximation increased the model’s test loss. Retraining the compressed matrix to match the original model’s predictions reversed 89% of that increase on one dataset with one random seed.
+**Two modes in one model.** An ancient-language model gained an English mode by training a small set of adapter weights. Switching off the adapter reproduced the original ancient-language outputs exactly on the test prompts. A separate experiment tested an idea from research on weight superposition: give each mode its own way to scale a shared weight update. This improved prediction on a task where learning to read text forward interfered with learning to read it backward. [Weight superposition paper](https://arxiv.org/abs/1902.05522)
+
+## Hardware-aware training and inference
+
+On consumer AMD and NVIDIA GPUs and integrated graphics, available memory limits which models fit and how fast they can run. The benchmarks test where to spend that memory: how much precision to keep, which intermediate values to recompute, and when a small trainable adapter is enough to fine-tune a model.
+
+The AMD training study tested fused kernels from the Liger Kernel project on a fixed model. Combining operations raised training throughput to 1.289 times baseline. Recomputing feed-forward activations during the backward pass gave up some of that speed but reduced peak memory to about two-thirds of baseline. Both configurations passed checks on loss, gradients, and exact recovery from a saved checkpoint. [Liger Kernel paper](https://arxiv.org/abs/2410.10989) · [Hardware benchmarks](/projects/rocm-training-throughput/)
 
 ## ancientGPT: from corpus to browser
 
