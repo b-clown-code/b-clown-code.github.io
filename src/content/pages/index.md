@@ -1,39 +1,47 @@
 ---
 title: Systems and ML Portfolio
-description: Experiments in language models, research infrastructure, and programmable hardware.
-claims: [vl-e4b-vs-stock-e4b, vl-sim-pass-definition, nb-s2, nb-klm, corpus-v10-browser, labctl-wakes, cpu-design, cpu-isa]
+description: Language model development, research automation, and programmable hardware.
+claims: [vl-e4b-vs-stock-e4b, vl-sim-pass-definition, nb-s2, nb-klm, corpus-v10, corpus-v10-browser, gpuq-features, cpu-design, cpu-isa]
 ---
 
-# Selected experiments
+# Selected projects
 
 ## Verilog testbench generation
 
-A testbench supplies inputs to a circuit in simulation. Across two runs on the same 300 held-out circuits, testbenches from a fine-tuned model compiled and produced waveforms in 559 of 600 attempts. The stock model did so in 54. The two builds used different quantization settings. Functional coverage was unmeasured.
+A testbench exercises a circuit in simulation. This pipeline generates testbenches for Verilog modules, runs them in Icarus Verilog, and uses the examples that compile and produce a waveform to train a small language model.
+
+Across two runs on the same 300 held-out circuits, testbenches from a fine-tuned model compiled and produced waveforms in 559 of 600 attempts. The stock model did so in 54. The two builds used different quantization settings. Functional coverage was unmeasured.
 
 <figure data-chart="verilog-sim-passes"></figure>
 
 [Training data and evaluation](/projects/verilog-testbench-pipeline/)
 
-## Model memory and compression
+## Language model memory and compression
 
-**Can a frozen model recall an answer from learned memory?** The model returned the stored answer in all 32 test episodes. In a follow-up experiment, it also returned that answer to unrelated questions. The memory could steer the response even when the question changed.
+**Learned memory for frozen models.** A trainable memory component supplied new information to a language model while its original weights stayed fixed. The experiments varied the stored information and the question to test when the model used the memory. It reproduced the stored answers in the initial tests, then gave those same answers to unrelated questions. The memory could steer responses. Selective recall remains unresolved.
 
-**Can training recover information lost during compression?** A rank-64 approximation raised test loss from 2.33 to 6.26. Training the compressed matrix to imitate the original model brought loss down to 2.75, recovering 89% of the gap on one dataset with one random seed.
+**Recovering predictive performance after compression.** Replacing a weight matrix with a low-rank approximation increased the model’s test loss. Retraining the compressed matrix to match the original model’s predictions reversed 89% of that increase on one dataset with one random seed.
 
-## Ancient Greek and Latin text generation
+## ancientGPT: from corpus to browser
 
-Given a passage in Greek or Latin, ancientGPT generates a continuation. In a 75-prompt evaluation, 74 replies continued in the language of the prompt. The browser demo pairs the generated passage with word-by-word dictionary glosses.
+ancientGPT is a language model trained from scratch on a versioned corpus of ancient texts. The corpus records each source and its license. The project includes a custom model with approximately 202 million parameters, evaluations of its generated text, and a separate set of fine-tuned translation models.
 
-[Try ancientGPT](/v10/) · [Corpus and evaluation](/projects/ancient-language-corpus/)
+The public demo runs locally in the browser using WebGPU. It generates continuations of Greek and Latin passages and pairs each continuation with word-by-word dictionary glosses.
 
-## Lab infrastructure
+[Try ancientGPT](/v10/) · [Corpus, models, and evaluation](/projects/ancient-language-corpus/)
+
+## Research automation and GPU scheduling
+
+Labctl coordinates research agents on a workstation with AMD and NVIDIA GPUs. It assigns tasks, preserves project history between agent sessions, and starts follow-up work when GPU jobs finish. Its status board shows which decisions and approvals need attention.
+
+The GPU scheduler enforces resource limits, manages job approvals, and requeues interrupted work. Long-running training can yield a GPU to another job and resume from a checkpoint. A separate research library pairs a searchable paper catalog with a topic map connecting research problems and methods.
 
 <figure>
-<img src="/img/labctl-board.png" alt="Labctl status board listing a pending decision and a GPU approval request." width="1080" height="590" loading="lazy">
-<figcaption>Labctl completed 476 directives over 20.71 days. Each directive assigns a piece of research work and records its outcome. The board, shown with test data, lists decisions and GPU approvals that need attention.</figcaption>
+<img src="/img/labctl-board.png" alt="Labctl board with a pending decision and a GPU approval request in the Needs you list." width="1080" height="590" loading="lazy">
+<figcaption>Labctl status board showing pending decisions and GPU approval requests, using test data.</figcaption>
 </figure>
 
-[Labctl](/projects/lab-orchestrator/) · [GPU scheduler](/projects/gpu-scheduler/) · [Research paper retrieval](/projects/research-library/)
+[Labctl](/projects/lab-orchestrator/) · [GPU scheduler](/projects/gpu-scheduler/) · [Research library](/projects/research-library/)
 
 ## Hardware projects
 
