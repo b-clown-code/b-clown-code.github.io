@@ -401,3 +401,10 @@
   caveat: "Problem and technique groupings are the owner's own classification, made with model assistance; two catch-all groups exist (Other Specialized Problems, Specialized Neural / Hardware Technique)."
   status: verified-caveated
   checked: 2026-12-01
+
+- id: memory-dual-mode
+  text: "The frozen-body English adapter improved English prediction and reproduced the ancient base outputs exactly on the tested prompts with the adapter disabled. Per-mode scaling of a shared update improved reversed-text prediction in a separate interference test."
+  source: "labctl-experiments:experiments/04_superposition_and_modular_adapters/README.md"
+  caveat: "The dual-mode joint-body comparison tied. The follow-up reversal study found no advantage for random signs over learned scaling initialized to one."
+  status: verified-caveated
+  checked: 2026-12-02
