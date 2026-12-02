@@ -1,34 +1,39 @@
 ---
-title: Simulation-checked Verilog testbench generation
-summary: A local pipeline generates and simulation-filters Verilog testbenches, then fine-tunes small models and measures their held-out simulation success.
-status: In progress
+title: Distributed Verilog testbench pipeline
+summary: A server and two laptops shared testbench generation, circuit simulation, and waveform processing through an HTTP work queue.
+status: Prototype
 order: 2
-area: ml
-metric: "559 of 600 held-out simulations passed (stock model: 54 of 600)"
+area: infrastructure
+repo: https://github.com/b-clown-code/verilog-llm
 tags: [Python, Verilog, Icarus Verilog, LoRA, llama.cpp, ROCm]
 visual: pipeline
 claims: [vl-paired-31b, vl-dataset-rows, vl-sim-pass-definition, vl-e4b-vs-stock-e4b, vl-e4b-passes-1-4, vl-best-stock-small, vl-vs-31b, vl-throughput, vl-abc-selection, vl-training-config, vl-verilogeval-negative, vl-distributed, vl-audit, vl-model-sizes]
 ---
 
-## The problem
+## Pipeline architecture
 
-This pipeline generates Verilog testbenches, retains examples that compile and run in a simulator, and uses them to fine-tune models small enough for one workstation. Held-out evaluations measure simulation success; they do not establish whether the testbenches check the design's behaviour.
+The pipeline turned open-source Verilog modules into examples of how a circuit behaves under simulation. A coordinator exposed a shared work queue over HTTP. A home server and two laptops acted as workers, claiming jobs at three stages:
 
-## What was built
+- **Testbench generation.** Generate inputs to exercise a selected circuit.
+- **Simulation.** Compile the circuit and testbench with Icarus Verilog and run them to produce a waveform.
+- **Waveform processing.** Convert signal changes into traces for the dataset.
+
+Workers could join a run in progress or finish their assigned work and go offline. Stage manifests recorded progress so processing could resume. Dataset assembly and quality checks ran after the distributed stages.
+
+## Testbench generator bootstrapping
+
+The initial generator used a local language model. Testbenches that compiled and produced a waveform supplied examples for fine-tuning smaller models to write further testbenches. A later Python generator could produce testbenches directly, removing the practical need for model inference at that stage. The planned downstream Verilog model never reached training.
 
 <figure data-diagram="verilog-pipeline">
-<figcaption>The pipeline from designs to held-out evaluation. Only testbenches that compile and simulate in Icarus Verilog go on to training.</figcaption>
+<figcaption>The initial model-based workflow. The training and evaluation stages apply to the testbench generator.</figcaption>
 </figure>
 
-
-- **Generation pipeline.** It takes open-source Verilog modules, has a local model write a testbench for each, compiles and simulates it with Icarus Verilog, and keeps the passing testbenches, waveforms and explanations as training data.
-- **Distributed work queue.** An HTTP coordinator hands pipeline stages to workers. Three machines ran as workers: the home server and two laptops. Workers can join mid-run and be drained and resumed without losing work.
 - **Edge test.** The fine-tuned E2B model also ran on an Android phone. It was not wired in as a worker.
 - **Dataset.** 11,366 training rows (48,978,720 characters) from about 3,400 distinct modules.
 - **Training.** LoRA fine-tuning, a low-cost method that trains a small add-on to the model instead of the whole model: rank 16, 3 epochs, 1,452 steps. The E2B run took 2 h 39 min and the E4B run 4 h 3 min.
 - **Evaluation harness.** Fresh held-out designs, balanced across four difficulty levels, scored by the same compile-and-simulate check. Paired bootstrap intervals compare models on identical designs.
 
-## Results
+## Testbench generator results
 
 **Simulation success on held-out designs:** the testbench compiled, ran and wrote a waveform. Each model got the same designs. E2B and E4B are Google's small Gemma 4 models; "fine-tuned" means trained further on this project's data. See Limits for what a pass does not establish.
 
@@ -38,7 +43,7 @@ This pipeline generates Verilog testbenches, retains examples that compile and r
 | Stock E4B | 8.7 GB | 54 / 600 (9.0%) |
 | Best stock E2B build on passes 1–2 (UD-IQ3_XXS) | 2.4 GB | 214 / 600 (35.7%) |
 
-For each model, the 600 simulation attempts span two passes over the same 300 held-out designs.
+For each model, the 600 simulation attempts span two passes of 300 distinct held-out designs each.
 
 Over four passes, the fine-tuned E4B scored 1,113 / 1,200 (92.8%, interval 91.1–94.1%).
 

@@ -1,20 +1,18 @@
 ---
 title: Systems and ML Portfolio
 description: Language model development, research automation, and programmable hardware.
-claims: [vl-e4b-vs-stock-e4b, vl-sim-pass-definition, nb-s2, nb-klm, corpus-v10, corpus-v10-browser, gpuq-features, cpu-design, cpu-isa]
+claims: [vl-distributed, nb-s2, nb-klm, corpus-v10, corpus-v10-browser, gpuq-features, cpu-design, cpu-isa]
 ---
 
 # Selected projects
 
-## Verilog testbench generation
+## Distributed Verilog testbench pipeline
 
-A testbench exercises a circuit in simulation. This pipeline generates testbenches for Verilog modules, runs them in Icarus Verilog, and uses the examples that compile and produce a waveform to train a small language model.
+A home server and two laptops shared the work of turning Verilog circuits into simulation data. Workers claimed jobs from a coordinator over HTTP: generate a testbench to drive a circuit’s inputs, run the simulation, or convert the resulting waveforms into signal traces. A laptop could join a run already in progress, finish its assigned work, and disconnect while the other machines continued.
 
-Across two runs on the same 300 held-out circuits, testbenches from a fine-tuned model compiled and produced waveforms in 559 of 600 attempts. The stock model did so in 54. The two builds used different quantization settings. Functional coverage was unmeasured.
+Early runs supplied examples for fine-tuning the models that wrote the next batch of testbenches. A Python generator later made that model-based step unnecessary for creating new data. Training stopped at the testbench generators, before the planned downstream Verilog model.
 
-<figure data-chart="verilog-sim-passes"></figure>
-
-[Training data and evaluation](/projects/verilog-testbench-pipeline/)
+[Pipeline architecture and generator results](/projects/verilog-testbench-pipeline/)
 
 ## Language model memory and compression
 
