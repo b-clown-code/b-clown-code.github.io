@@ -1,0 +1,9 @@
+---
+import CpuLab from '../components/cpu/CpuLab.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base title="CPU demos" description="Step through the five-stage FPGA processor or enter instructions on the single-cycle switch panel.">
+  <CpuLab />
+  <p><a href={url('/projects/8-bit-pipelined-cpu/')}>Processor design and instruction set</a></p>
+</Base>

@@ -51,7 +51,7 @@ The GPU scheduler enforces resource limits, manages job approvals, and requeues 
 
 The Nexys A7 switches double as an instruction input. After the stored program finishes, a button press executes the word on the switches. A later version divides instruction execution across five pipeline stages.
 
-[Processor design and browser demos](/projects/8-bit-pipelined-cpu/)
+[Processor design](/projects/8-bit-pipelined-cpu/) · [CPU demos](/cpu-lab/)
 
 ### FPGA timer with VGA output
 

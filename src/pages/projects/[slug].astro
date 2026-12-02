@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import CpuLab from '../../components/cpu/CpuLab.astro';
 import { url } from '../../lib/site';
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -23,12 +22,11 @@ const d = entry.data;
       <img src={url('/img/old-cpu.jpg')} alt="The single-cycle CPU running on a Nexys A7 FPGA board" loading="lazy" />
       <p>The earlier single-cycle design runs on a Nexys A7. Its switches allow instructions to be entered by hand.</p>
     </div>}
-    {d.lab === 'cpu' && <details><summary>Open the CPU demos</summary><CpuLab /></details>}
+    {d.lab === 'cpu' && <p><a href={url('/cpu-lab/')}>Open the CPU demos</a></p>}
     <Content />
   </article>
 </Base>
 
 <style>
   .cpu-intro img { display: block; max-width: 100%; height: auto; max-height: 32rem; object-fit: contain; }
-  details > summary { cursor: pointer; font-weight: 600; padding: 1rem 0; }
 </style>
