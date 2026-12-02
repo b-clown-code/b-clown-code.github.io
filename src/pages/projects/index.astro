@@ -7,7 +7,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const hardware = [
   { title: 'FPGA timer with VGA output', image: 'old-timer.jpg', alt: 'FPGA timer driving a monitor in three color settings', text: 'A countdown timer drives the board display and a VGA monitor. Push buttons set the time, and switches select the screen colors.' },
   { title: 'Arduino rock-paper-scissors', image: 'old-game.jpg', alt: 'Arduino connected to a breadboard, buttons, and a character LCD', text: 'Three buttons select a move. A character LCD displays the round, and red and green LEDs signal the outcome.' },
-  { title: 'Game Boy business card', image: 'old-cartridge.jpg', alt: 'Three menu screens running on a Game Boy Color', text: 'A cartridge written in C with GBDK displays a contact menu and includes a button tester for the Game Boy Color.' },
+  { title: 'Game Boy business card', image: 'old-cartridge.jpg', alt: 'The business-card cartridge and two menu screens on a Game Boy Color', text: 'A cartridge written in C with GBDK displays a contact menu and includes a button tester for the Game Boy Color.' },
 ];
 ---
 <Base title="Projects" description="Selected projects, each with its status and caveats.">
