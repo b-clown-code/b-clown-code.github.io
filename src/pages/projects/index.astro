@@ -4,6 +4,11 @@ import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { url } from '../../lib/site';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const hardware = [
+  { title: 'FPGA timer with VGA output', image: 'old-timer.jpg', alt: 'FPGA timer driving a monitor in three color settings', text: 'A countdown timer drives the board display and a VGA monitor. Push buttons set the time, and switches select the screen colors.' },
+  { title: 'Arduino rock-paper-scissors', image: 'old-game.jpg', alt: 'Arduino connected to a breadboard, buttons, and a character LCD', text: 'Three buttons select a move. A character LCD displays the round, and red and green LEDs signal the outcome.' },
+  { title: 'Game Boy business card', image: 'old-cartridge.jpg', alt: 'Three menu screens running on a Game Boy Color', text: 'A cartridge written in C with GBDK displays a contact menu and includes a button tester for the Game Boy Color.' },
+];
 ---
 <Base title="Projects" description="Selected projects, each with its status and caveats.">
   <h1 class="ph">Projects</h1>
@@ -16,6 +21,19 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     {projects.map((p) => (
       <ProjectCard level={2} id={p.id} href={url(`/projects/${p.id}/`)} title={p.data.title} status={p.data.status} metric={p.data.metric} text={p.data.summary} tags={p.data.tags} visual={p.data.visual} area={p.data.area} />
     ))}
+    <section class="card hardware-archive" data-area="hardware" aria-labelledby="earlier-hardware">
+      <h2 id="earlier-hardware" class="t">Earlier hardware projects</h2>
+      <div class="hardware-builds">
+        {hardware.map((build) => (
+          <article>
+            <h3>{build.title}</h3>
+            <img src={url('/img/' + build.image)} alt={build.alt} loading="lazy" />
+            <p>{build.text}</p>
+          </article>
+        ))}
+      </div>
+      <p><a href="https://github.com/b-clown-code/8-bit-verilog-processor">8-bit FPGA processor source and assemblers</a></p>
+    </section>
   </div>
   <script>
     const tabs = document.querySelector<HTMLElement>('[data-ftabs]');
@@ -35,3 +53,10 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     }
   </script>
 </Base>
+
+<style>
+  .hardware-archive { grid-template-columns: 1fr; }
+  .hardware-builds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem; }
+  .hardware-builds h3 { font-size: 1.1rem; }
+  .hardware-builds img { display: block; width: 100%; height: 8rem; object-fit: contain; margin: .75rem 0; }
+</style>
