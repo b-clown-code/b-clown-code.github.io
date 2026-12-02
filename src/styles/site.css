@@ -466,4 +466,3 @@ html:not(.rl-js) [data-panel="explore"] { display: none; }
 .gallery > img, .gallery p > img { display: block; max-width: 100%; height: auto; max-height: 25rem; margin: 1rem auto; }
 .gallery figure img { max-width: 100%; height: auto; }
 .gallery > figure { margin-inline: 0; }
-.prose > details:has([data-cpu-lab]) { max-width: none; }
