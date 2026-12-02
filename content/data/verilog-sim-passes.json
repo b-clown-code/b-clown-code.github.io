@@ -6,7 +6,7 @@
  "form": "bar",
  "unit": "%",
  "title": "Testbenches that compile and simulate, 600 attempts",
- "caption": "Each build ran twice on the same 300 designs. A pass required a clean simulator exit and a nonempty waveform.",
+ "caption": "Each build ran on the same 600 designs across two passes. A pass required a clean simulator exit and a nonempty waveform.",
  "rows": [
   {
    "label": "Fine-tuned E4B",
