@@ -19,7 +19,9 @@ const hardware = [
   </div>
   <div class="cards" data-fcards>
     {projects.map((p) => (
-      <ProjectCard level={2} id={p.id} href={url(`/projects/${p.id}/`)} title={p.data.title} status={p.data.status} metric={p.data.metric} text={p.data.summary} tags={p.data.tags} visual={p.data.visual} area={p.data.area} />
+      <ProjectCard level={2} id={p.id} href={url(`/projects/${p.id}/`)} title={p.data.title} status={p.data.status} metric={p.data.metric} text={p.data.summary} tags={p.data.tags} visual={p.data.visual} area={p.data.area}>
+        {p.data.lab === 'cpu' && p.data.repo && <p><a href={p.data.repo}>Processor source and assemblers</a></p>}
+      </ProjectCard>
     ))}
     <section class="card hardware-archive" data-area="hardware" aria-labelledby="earlier-hardware">
       <h2 id="earlier-hardware" class="t">Earlier hardware projects</h2>
@@ -32,7 +34,6 @@ const hardware = [
           </article>
         ))}
       </div>
-      <p><a href="https://github.com/b-clown-code/8-bit-verilog-processor">8-bit FPGA processor source and assemblers</a></p>
     </section>
   </div>
   <script>

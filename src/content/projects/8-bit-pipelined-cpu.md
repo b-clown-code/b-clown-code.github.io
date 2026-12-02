@@ -8,6 +8,7 @@ metric: "330 of 330 programs match the RTL cycle for cycle"
 tags: [Verilog, Vivado, Artix-7, Spartan-7, Icarus Verilog, TypeScript]
 visual: cpu
 lab: cpu
+repo: https://github.com/b-clown-code/8-bit-verilog-processor
 claims: [cpu-design, cpu-isa, cpu-boards, cpu-hazards, cpu-sim-rtl-match, cpu-front-panel]
 ---
 
