@@ -3,7 +3,7 @@
    @font-face rules are emitted by Base.astro so the URLs honour BASE_PATH. No shadows, no colour gradients. */
 :root {
   /* surfaces: canvas < card < inset (inset reads as recessed) */
-  --bg-canvas: #EFE5D2; --bg-card: #F5ECDC; --bg-inset: #E8DCC6; --bg-hover: #F8F0E2;
+  --bg-canvas: #fafaf8; --bg-card: #ffffff; --bg-inset: #f1f1ee; --bg-hover: #f5f6f3;
   --ink: #24180F; --sec: #6B5A4C;
   --line: rgba(36, 24, 15, .13); --line-strong: rgba(36, 24, 15, .28); --line-hover: rgba(123, 69, 32, .55);
   --dot: rgba(36, 24, 15, .16);
@@ -20,17 +20,6 @@
   --page: var(--bg-canvas); --rule: var(--line);
 }
 @media (min-width: 760px) { :root { --gut: 32px; } }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-canvas: #1A1410; --bg-card: #231B15; --bg-inset: #120E0A; --bg-hover: #2A2019;
-    --ink: #EFE5D6; --sec: #AE9C88;
-    --line: rgba(245, 235, 220, .09); --line-strong: rgba(245, 235, 220, .22); --line-hover: rgba(217, 162, 115, .6);
-    --dot: rgba(245, 235, 220, .1);
-    --acc: #D9A273; --moss: #A5C27A; --teal: #74C5BB; --plum: #CDA0D2; --clay: #EE917B; --gold: #E3BC55;
-    --data: #C0814E; --data-muted: #6A5B4E;
-    --band: #120A05; --band-2: #2A170B; --band-line: rgba(243, 233, 218, .1);
-  }
-}
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -471,3 +460,10 @@ html:not(.rl-js) [data-panel="explore"] { display: none; }
   .top nav a { padding: 10px 6px; white-space: nowrap; }
 }
 @media (max-width: 389px) { .top nav { font-size: 11px; margin: 0 -5px; } .top nav a { padding: 10px 4px; } }
+
+.gallery { max-width: 48rem; margin-inline: auto; }
+.gallery > h1 + h2 { margin-top: 0; padding: 0; border: 0; }
+.gallery > img, .gallery p > img { display: block; max-width: 100%; height: auto; max-height: 25rem; margin: 1rem auto; }
+.gallery figure img { max-width: 100%; height: auto; }
+.gallery > figure { margin-inline: 0; }
+.prose > details:has([data-cpu-lab]) { max-width: none; }

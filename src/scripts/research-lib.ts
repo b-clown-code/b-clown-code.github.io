@@ -1,4 +1,4 @@
-// Research library: tabs, catalog filter, topic graph (small in-house force sim), keyword "Ask".
+// Research library: tabs, catalog filter, topic graph (small in-house force sim).
 // Vanilla TS, no dependencies. Data comes from the inline #rl-data JSON block.
 
 type P = [number, string, string, number, string, string | null, number | null, number | null];
@@ -15,10 +15,9 @@ export function initResearch(): void {
   const D = JSON.parse(raw.textContent!) as Data;
   const paper = new Map(D.papers.map((p) => [p[0], p]));
   const topic = new Map(D.topics.map((t) => [t[0], t]));
-  const tabs = initTabs();
+  initTabs();
   initCatalog();
-  const g = initGraph(D, paper, topic);
-  initAsk(D, paper, topic, (id) => { tabs('explore'); g.focusTopic(id); });
+  initGraph(D, paper, topic);
 }
 
 function initTabs(): (k: string) => void {
@@ -53,7 +52,7 @@ function initTabs(): (k: string) => void {
     show(btns[(i + d + btns.length) % btns.length].getAttribute('aria-controls')!.slice(2), true);
   });
   const h = location.hash.slice(1);
-  show(['catalog', 'ask'].includes(h) ? h : 'explore');
+  show(h === 'catalog' ? h : 'explore');
   return (k) => show(k);
 }
 
@@ -334,41 +333,4 @@ function initGraph(D: Data, paper: Map<number, P>, topic: Map<number, T>) {
   window.addEventListener('rl:tab', () => { if (!wrap.hidden) size(); });
   mode();
   return { focusTopic };
-}
-
-// ---------------------------------------------------------------- ask (ranked keyword search)
-function initAsk(D: Data, paper: Map<number, P>, topic: Map<number, T>, goTopic: (id: number) => void) {
-  const box = $('[data-ask]')!;
-  box.hidden = false;
-  const q = $<HTMLInputElement>('#rl-ask-q')!;
-  const out = $('[data-askres]')!;
-  const STOP = new Set('a an and are as at be by do does for from how in is it of on or the to what which with about any papers paper library'.split(' '));
-  const tok = (s: string) => s.toLowerCase().replace(/[^a-z0-9+-]+/g, ' ').split(' ').filter((w) => w.length > 1 && !STOP.has(w));
-  const stem = (w: string) => w.replace(/(ing|es|s)$/, '');
-  const docs = [
-    ...D.topics.map((t) => ({ kind: 't' as const, id: t[0], w: 2, text: `${t[1]} ${t[1]} ${t[4]}` })),
-    ...D.papers.map((p) => ({ kind: 'p' as const, id: p[0], w: 1, text: `${p[1]} ${p[6] != null ? topic.get(p[6])![1] : ''} ${p[7] != null ? topic.get(p[7])![1] : ''}` })),
-  ].map((d) => ({ ...d, toks: tok(d.text).map(stem) }));
-  const df = new Map<string, number>();
-  docs.forEach((d) => new Set(d.toks).forEach((t) => df.set(t, (df.get(t) ?? 0) + 1)));
-  let timer = 0;
-  const run = () => {
-    const qt = [...new Set(tok(q.value).map(stem))];
-    if (!qt.length) { out.innerHTML = ''; return; }
-    const scored = docs.map((d) => {
-      let s = 0;
-      for (const t of qt) { const c = d.toks.filter((x) => x === t).length; if (c) s += (1 + Math.log(c)) * Math.log(docs.length / df.get(t)!); }
-      return { d, s: s * d.w / Math.sqrt(d.toks.length || 1) };
-    }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
-    const ts = scored.filter((x) => x.d.kind === 't').slice(0, 4);
-    const ps = scored.filter((x) => x.d.kind === 'p').slice(0, 8);
-    if (!ts.length && !ps.length) { out.innerHTML = '<p class="rl-note">No matches in titles or topic names. Try fewer or broader words.</p>'; return; }
-    out.innerHTML = (ts.length ? `<p class="rl-l">Topics</p><p class="rl-chips">${ts.map(({ d }) => { const t = topic.get(d.id)!; return `<button type="button" class="rl-chip" data-topic="${d.id}"><span class="rl-k">${t[2] ? 'technique' : 'problem'}</span> ${esc(t[1])} <span class="rl-n">${t[5].length}</span></button>`; }).join('')}</p>` : '')
-      + (ps.length ? `<p class="rl-l">Papers, best match first</p><ol class="rl-sl">${ps.map(({ d }) => { const p = paper.get(d.id)!; return `<li>${p[5] ? `<a href="${esc(p[5])}" rel="noopener">${esc(p[1])}</a>` : esc(p[1])} <span class="rl-y">${p[3]}</span></li>`; }).join('')}</ol>` : '');
-  };
-  q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 120); });
-  out.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-topic]');
-    if (b) goTopic(+b.dataset.topic!);
-  });
 }

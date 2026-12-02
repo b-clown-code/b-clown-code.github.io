@@ -5,8 +5,8 @@
  ],
  "form": "bar",
  "unit": "%",
- "title": "Testbenches that compile and simulate, 600 held-out designs",
- "caption": "Passes 1 and 2, 300 distinct designs each. A pass means the simulator exited cleanly and wrote a waveform, not that the testbench fully checks the design.",
+ "title": "Testbenches that compile and simulate, 600 attempts",
+ "caption": "Each build ran twice on the same 300 designs. A pass required a clean simulator exit and a nonempty waveform.",
  "rows": [
   {
    "label": "Fine-tuned E4B",

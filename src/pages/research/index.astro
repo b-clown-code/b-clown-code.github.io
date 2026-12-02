@@ -3,14 +3,12 @@ import fs from 'node:fs';
 import { parse } from 'yaml';
 import Base from '../../layouts/Base.astro';
 import lib from '../../../content/research-library.json';
-import { url } from '../../lib/site';
 
 type Paper = (typeof lib.papers)[number];
 const readYaml = <T,>(p: string, fb: T): T => {
   try { return (parse(fs.readFileSync(new URL(p, `file://${process.cwd()}/`), 'utf8')) as T) ?? fb; } catch { return fb; }
 };
 const topicDesc = new Map(readYaml<{ id: number; description: string }[]>('content/research-topics.yaml', []).map((t) => [t.id, t.description]));
-const qa = readYaml<{ q: string; findings: { paper: number; text: string }[]; summary: string; topics: number[]; status: string }[]>('content/research-qa.yaml', []);
 
 const CAT: Record<string, string> = { ai_ml_general: 'AI and ML', neural_computer: 'Neural computing', fpga: 'FPGA and hardware' };
 const byId = new Map<number, { name: string; kind: 'problem' | 'technique' }>();
@@ -40,13 +38,12 @@ const client = {
   topics: topics.map((t) => [t.id, t.name, t.kind === 'problem' ? 0 : 1, t.cat, t.desc, t.papers]),
 };
 ---
-<Base title="Research library" description={`A catalog of the ${c.papers} papers in my research knowledge base, grouped by the problem each one addresses and the technique it uses.`}>
+<Base title="Research library" description="A searchable catalog and topic map of research papers.">
   <section class="band band-rl" aria-labelledby="rl-h">
     <div class="band-in rl-band">
       <div class="band-copy">
-        <p class="kicker">Research library</p>
-        <h1 id="rl-h" class="band-h">{c.papers} papers, mapped by the problem each one addresses.</h1>
-        <p class="band-p">This is the reading list behind my ML and hardware work. I keep it as a knowledge graph: every paper is linked to one research problem and one technique family, and related papers are linked to each other. Its primary purpose is to keep my AI assistants up to date on research, papers and techniques published after their training cutoff. This page is a public export of the paper metadata and the graph. My own notes on each paper stay private.</p>
+        <h1 id="rl-h" class="band-h">Research library</h1>
+        <p class="band-p">The library links papers by the problems they address and the techniques they use. Explore the topic map or search titles, authors and topics in the catalog.</p>
       </div>
       <dl class="rl-stats">
         <div><dt>Papers</dt><dd>{c.papers}</dd></div>
@@ -60,7 +57,6 @@ const client = {
   <div class="ftabs rl-tabs" role="tablist" aria-label="Library views" data-rltabs hidden>
     <button type="button" role="tab" id="tab-explore" aria-controls="p-explore" aria-selected="true">Explore</button>
     <button type="button" role="tab" id="tab-catalog" aria-controls="p-catalog" aria-selected="false" tabindex="-1">Catalog</button>
-    <button type="button" role="tab" id="tab-ask" aria-controls="p-ask" aria-selected="false" tabindex="-1">Ask</button>
   </div>
 
   <section id="p-explore" class="rl-panel" role="tabpanel" aria-labelledby="tab-explore" data-panel="explore">
@@ -119,36 +115,7 @@ const client = {
     </ul>
   </section>
 
-  <section id="p-ask" class="rl-panel" role="tabpanel" aria-labelledby="tab-ask" data-panel="ask">
-    <h2 class="rl-ph">Ask the library</h2>
-    <p class="rl-note">This is not a live model. The search box ranks papers and topics by keyword match on public metadata, in your browser. The question cards below were written ahead of time. In each card, paper findings are cited, the summary is generated text, and any links to my own experiments are marked separately.</p>
-    <div class="rl-ask" data-ask hidden>
-      <label class="rl-sr" for="rl-ask-q">Ask a question</label>
-      <input id="rl-ask-q" type="search" placeholder="For example: memory beyond the context window" autocomplete="off" />
-      <div class="rl-ask-res" aria-live="polite" data-askres></div>
-    </div>
-    <div class="rl-qa">
-      {qa.map((x) => (
-        <article class="rl-card">
-          <h3>{x.q}</h3>
-          {x.status !== 'reviewed' && <p class="rl-draft">Draft: owner review pending</p>}
-          <p class="rl-l">Paper findings</p>
-          <ul class="rl-find">
-            {x.findings.map((f) => { const p = paperById.get(f.paper); return p && (
-              <li>{f.text} <cite>{p.url ? <a href={p.url} rel="noopener">{p.title}</a> : p.title} ({p.year})</cite></li>
-            ); })}
-          </ul>
-          <p class="rl-l">Generated summary{x.status === 'reviewed' ? ' (reviewed)' : ' (not yet reviewed)'}</p>
-          <p class="rl-sum">{x.summary}</p>
-          <p class="rl-l">Our experiments</p>
-          <p class="rl-sum rl-exp">None linked yet. Measured work is on <a href={url('/verification/')}>How I verify</a> and in the <a href={url('/notebook/')}>Notebook</a>.</p>
-          {x.topics?.length > 0 && <p class="rl-m">{x.topics.map((t) => byId.get(t) && <span>{byId.get(t)!.name}</span>)}</p>}
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <p class="rl-foot">Paper titles, authors, years and identifiers come from the publications themselves. The problem and technique groupings, the topic descriptions and the links between papers are my own classification, made with model assistance and checked by hand. They are not the authors' terms. Agent-built page (2026); see <a href={url('/about/')}>About</a>.</p>
+  <p class="rl-foot">Topic groupings were created with model assistance and checked by hand. Some publication metadata is incomplete.</p>
 
   <script type="application/json" id="rl-data" set:html={JSON.stringify(client).replace(/</g, '\\u003c')} />
   <script>

@@ -55,10 +55,7 @@ All 6 repositories in the public release live under [`bclownin` on Hugging Face]
 - **Not a question-answering model.** In the 75-prompt evaluation under shipping `sample_rp` decoding, V10 matched the prompt language on 74 of 75 replies (Greek 29 of 30, Latin 45 of 45), but replies continue ancient prose rather than reliably answering questions, and 26 of 75 hit the 256-token cap instead of stopping on EOS. On classical literary Greek and Latin (`CE1b`), the 3B–12B translation adapters still trail stock Gemma 4 31B slightly (42.72 vs 44.0 on Greek, 32.15 vs 33.0 on Latin).
 - **Dictionary glosses are gists.** The browser demo's English output is a word-by-word lexicon lookup (Perseus LSJ CC BY-SA 4.0, Morpheus, and Whitaker's Words), not a neural translation.
 - **Retrieval labels.** The pilot's relevance labels were built from the systems' own agreement, not independently judged.
-- **Defective earlier results.** Results from an earlier 135M trainer with a precision defect are treated as compromised. The 355.6M-parameter run used FP32 weights and optimizer state with BF16 autocast. The [verification page](/verification/#bf16) describes the defect.
+- **Defective earlier results.** Results from an earlier 135M trainer with a precision defect are treated as compromised. The 355.6M-parameter run used FP32 weights and optimizer state with BF16 autocast. The earlier trainer stored weights and optimizer state in BF16, causing small updates to be rounded away.
 
-## Who did what
-
-I chose the sources and made the licensing, exclusion and release decisions, and I reviewed the results. AI coding agents wrote all of the code (ingestion, cataloging and training) under my direction ([how I use AI agents](/about/#how-i-use-ai-agents)).
 
 The corpus draws on source texts with mixed licences, so neither this site nor the Hugging Face repositories redistribute non-public-domain source corpora.
