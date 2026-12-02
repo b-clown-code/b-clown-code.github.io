@@ -12,7 +12,7 @@ claims: [rocm-baseline, rocm-liger, rocm-rejected]
 
 ## The problem
 
-Most training-performance advice is written for NVIDIA GPUs. I needed to know which optimizations actually help on an AMD R9700 running ROCm, and none of them could change the model's numerical behaviour.
+These measurements compare training optimizations on an AMD R9700 running ROCm, with numerical behavior held constant.
 
 ## What was built
 
@@ -43,7 +43,3 @@ Every configuration uses one seed and runs for up to 300 steps. The baseline was
 
 - **Single seed.** Runs were one seed and up to 300 steps each.
 - **One model size.** Results are for a single model size on a single GPU.
-
-## Who did what
-
-I chose the questions and set the adoption rules, and I reviewed the results. AI coding agents wrote the harness and ran the measurements under my direction ([how I use AI agents](/about/#how-i-use-ai-agents)).

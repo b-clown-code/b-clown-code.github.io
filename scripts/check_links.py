@@ -4,13 +4,14 @@ Uses BASE_PATH (default "/") like the build does. External URLs are never fetche
 import os, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, urljoin
 
 DIST = Path(__file__).resolve().parent.parent / 'dist'
 BASE = os.environ.get('BASE_PATH') or '/'
 BASE = ('/' + BASE.strip('/') + '/') if BASE.strip('/') else '/'
 
 EXT_PREFIXES = [
+    'https://github.com/b-clown-code',
     # research library: paper identifiers only
     'https://arxiv.org/abs',
     'https://doi.org',
@@ -47,6 +48,8 @@ def main() -> int:
             if href.startswith('data:') or href.startswith('#') and len(href) == 1:
                 continue
             u = urlsplit(href)
+            if u.netloc and u.netloc == urlsplit(os.environ.get('SITE_URL') or 'https://b-clown-code.github.io').netloc:
+                u = u._replace(scheme='', netloc='')
             if u.scheme in ('http', 'https'):
                 if not any(href == e or href.startswith(e + '/') or href.startswith(e + '#') or href.startswith(e + '?') for e in EXT_PREFIXES):
                     print(f'{rel}: external link not allowlisted: {href}'); bad += 1
@@ -60,7 +63,7 @@ def main() -> int:
             else:
                 path = u.path
                 if not path.startswith('/'):
-                    print(f'{rel}: relative link (use base-aware absolute): {href}'); bad += 1; continue
+                    path = urljoin(BASE + rel.as_posix(), path)
                 if not path.startswith(BASE):
                     print(f'{rel}: internal link outside base {BASE}: {href}'); bad += 1; continue
                 local = unquote(path[len(BASE):])

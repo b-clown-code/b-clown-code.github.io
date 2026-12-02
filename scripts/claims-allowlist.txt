@@ -25,3 +25,5 @@ rocm-training-throughput 1
 # build passes; each needs a ledger entry or a text fix, then delete the line here.
 rocm-speed 1  # baseline = 1.0 by definition
 rocm-memory 1  # baseline = 1.0 by definition
+
+research-library 8 # Paper title: 8-bit Optimizers via Block-wise Quantization

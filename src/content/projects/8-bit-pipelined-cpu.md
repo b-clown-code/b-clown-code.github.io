@@ -1,5 +1,5 @@
 ---
-title: 8-bit pipelined CPU, with a browser lab checked against its Verilog
+title: 8-bit FPGA processor
 summary: An 8-bit Harvard CPU with a custom 16-bit instruction set and a 5-stage pipeline, designed in 2024. The browser lab steps the pipeline cycle by cycle and lets you program the earlier single-cycle version in binary on its switches; both are checked against the original Verilog.
 status: Complete
 order: 1
@@ -13,14 +13,11 @@ claims: [cpu-design, cpu-isa, cpu-boards, cpu-hazards, cpu-sim-rtl-match, cpu-fr
 
 ## Overview
 
-I designed this CPU in 2024, before my AI-agent work. It is an 8-bit Harvard-architecture processor with a custom 16-bit instruction set of 14 instructions and a 5-stage, MIPS-style pipeline. It started as a single-cycle design on a Nexys A7 (Artix-7) board; I then pipelined it and ported it to a Real Digital Boolean Board (Spartan-7).
+This 2024 design is an 8-bit Harvard-architecture processor with a 16-bit instruction set of 14 instructions and a five-stage, MIPS-style pipeline. Instruction memory holds one instruction per address, so fetching an instruction requires no byte assembly. The single-cycle design ran on a Nexys A7 (Artix-7); the pipelined version was ported to a Real Digital Boolean Board (Spartan-7).
 
-The 8-bit CPU lab above runs the design in the browser, in two modes:
+### Tracing a load-use hazard
 
-- **Multistage pipelined** steps the 5-stage version, from December 2024, one clock at a time.
-- **Single cycle** runs the earlier single-cycle version, from November 2024, the way I first tested it: one 16-bit instruction on the switches, one press of the clock button.
-
-Neither mode is a re-imagining of the CPU. For each version, a checker runs the original Verilog in Icarus Verilog next to the browser model and compares the two (see [Verification](#verification)). The lab is a simulator rather than an emulator: it models the hardware's internal state, not only the results a program would see.
+In the *Load-use stall* demo, a store places a byte in memory. The next instruction loads it into R2. The following `ADD R3, R2, R2` should double that byte. Decode holds the add for one clock, but the forwarding path supplies a stale value and R3 stays zero. The second half of the program repeats the load with three intervening no-ops. This time the add reads the updated register.
 
 ### Reading the pipeline view
 
@@ -32,7 +29,7 @@ Neither mode is a re-imagining of the CPU. For each version, a checker runs the 
 
 ### Programming in binary
 
-Before I wrote the assembler, I tested the CPU by hand. When the single-cycle version finished its stored program, it switched to switch mode: it read each instruction from the board's 16 slide switches and executed it when I pressed the centre button, BTNC. The front panel turns this into a challenge. Each of its four tasks has a par number of button presses, the reference card lists the opcodes, and the switch colours mark the instruction fields. As on the board, jumps and branches do nothing in switch mode.
+The single-cycle CPU can execute instructions entered by hand. After its stored program completes, it reads each instruction from the board's 16 slide switches and executes it on a press of the centre button, BTNC. The front panel turns this into a challenge. Each of its four tasks has a par number of button presses, the reference card lists the opcodes, and the switch colours mark the instruction fields. As on the board, jumps and branches do nothing in switch mode.
 
 ## Architecture
 
@@ -82,17 +79,17 @@ Branch and jump targets are never encoded in the instruction. A program first st
 
 ### Hazards the design does not cover
 
-I wrote and tested the processor myself, but I did not build thorough testbenches for it. Later, using AI coding assistants, I ran the processor's own Verilog through a much more comprehensive set of tests in Icarus Verilog. The tests caught three bugs in my hazard logic:
+Later simulation tests of the original Verilog in Icarus Verilog identified three hazard-logic bugs:
 
 - **Load-use.** The pipeline correctly stalls after a load, but forwarding passes the load instruction's ALU output instead of the byte it read. An instruction 1 or 2 places after LB therefore reads a stale value. The *Load-use stall* example in the lab shows it.
 - **Store after write.** Store data is only bypassed from write-back into the memory stage. An SB 2 instructions after the instruction that writes its register stores the old value. See the *Store hazard* example.
 - **Same register twice.** The register-file bypass checks RA first and RB only if RA does not match. When RA = RB, only RA gets the new value, so ADD R6, R5, R5 can add a new and an old copy of R5.
 
-The later Boolean Board version has the same stall, forwarding and register-file logic, and gives the same results in simulation. These are simulation results; I have not reproduced them on the boards.
+The later Boolean Board version has the same stall, forwarding and register-file logic, and gives the same results in simulation. These findings come from simulation and have not been reproduced on the boards.
 
-### How I would fix it
+### Potential corrections
 
-The RTL is kept as I wrote it, and the lab reproduces it exactly. Each fix is small:
+The lab reproduces the original RTL. Potential corrections include:
 
 1. **Load-use.** On the MEM/WB forwarding path, forward the write-back value (the load data for LB) instead of the ALU result.
 2. **Store after write.** Forward the store data in EX through the same multiplexers as the ALU operands, instead of only bypassing write-back into the memory stage.
@@ -100,14 +97,14 @@ The RTL is kept as I wrote it, and the lab reproduces it exactly. Each fix is sm
 
 ## Verification
 
-The browser model is a TypeScript translation of the RTL at the vendored RTL snapshot. A checker, written by AI coding agents and reviewed by me, does the following:
+The browser model is a TypeScript translation of the RTL at the vendored RTL snapshot. A checker written by AI coding agents compares the models as follows:
 
 - Runs the unmodified Verilog in Icarus Verilog. A small testbench zeroes every register and memory byte at start-up, as the FPGA does, and prints 35 internal signals each cycle.
 - Runs the browser model on the same program and compares the two traces line by line, then compares the final data memory.
 - Covers the directed hazard tests, every example in the lab and 300 seeded random programs. Each directed program runs twice, once halting at the end of instruction memory and once looping (switch 3 on).
 - Checks the lab's assembler against the original Python assembler, `Pyssembler.py`, on every program written in the original syntax.
 
-Result: 330 of 330 programs, 67,830 cycles, 0 mismatches. The assembler output matched `Pyssembler.py` on 11 of 11 programs. To confirm that the checker can fail, I had 8 deliberate bugs planted in the model, such as dropping MEM/WB forwarding or changing the LINK address, and each one was caught.
+Result: 330 of 330 programs, 67,830 cycles, 0 mismatches. The assembler output matched `Pyssembler.py` on 11 of 11 programs. To confirm that the checker can fail, 8 deliberate bugs were planted in the model, such as dropping MEM/WB forwarding or changing the LINK address, and each one was caught.
 
 The front panel is checked the same way against the single-cycle Verilog (`Top.v`, last edited in November 2024; not yet published). The testbench makes three changes so that simulation matches the board: the 10 ms button debouncer becomes a one-clock pulse, incomplete sensitivity lists become `@(*)` as synthesis treats them, and registers start at zero as the FPGA's do. Result: 18 of 18 programs and 368 button presses match, covering the four challenge solutions, every opcode and 300 random presses. One finding from the RTL: the latched instruction keeps executing on every internal clock until the next press. An instruction that reads its own target therefore either settles (`ADD R1, R1, R1` doubles until it reaches 0) or never does (`ADD R1, R1, R2` gives a different value for a different press timing). The lab reproduces the settled values and warns about the rest. 3 deliberately planted model bugs were each caught.
 
@@ -123,8 +120,8 @@ The front panel is checked the same way against the single-cycle Verilog (`Top.v
 - The RTL contains latches in its decode logic and a branch signal assigned in two places. Icarus Verilog resolves these deterministically, and the lab follows Icarus. A synthesized design could behave differently in those corners.
 - `DISPLAY` shows a register on the seven-segment display in the single-cycle version, but decodes to no operation in the pipelined core.
 
-## Who did what
+## Implementation
 
-**I designed and built the CPU, its instruction set and the assemblers in 2024, without AI tools.** For the browser lab, I chose to keep the RTL unchanged and I reviewed the results. AI coding agents wrote the browser models, both modes of the lab, the RTL checkers and this page's first draft under my direction ([how I use AI agents](/about/#how-i-use-ai-agents)).
+The CPU, instruction set and assemblers were built in 2024 without AI tools. AI coding agents later wrote the browser models and RTL checkers under human direction.
 
 Evidence in the site source under `scripts/cpu-rtl/vendor/` includes `Control.v` for stalls and forwarding, `Registers.v` for register-file bypass and `Pyssembler.py` for the assembler.

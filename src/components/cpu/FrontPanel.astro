@@ -14,8 +14,8 @@ const ops: [string, string, string][] = [
 ---
 <div class="fp" id="lab-panel" data-mode-panel="panel" data-front-panel role="tabpanel" aria-labelledby="tab-panel" hidden>
   <div class="fp-story">
-    <p>Before I wrote the assembler, I tested this CPU by hand. The first version was single-cycle. When its stored program finished, it switched to <b>switch mode</b>: it read the next instruction from the board's 16 slide switches and executed it when I pressed the centre button, BTNC. I set the switches, pressed the button, and set them again for the next instruction.</p>
-    <p class="fp-note">The labels are tape and marker, the way my board was labelled. This mode runs that version: the single-cycle Verilog from November 2024, before the pipeline. It is checked against that RTL in Icarus Verilog ({check.programs} of {check.programs} test programs, {check.presses_compared} button presses). As on the board, jumps and branches do nothing in switch mode. One quirk of the original: the latched instruction kept running on every internal clock until the next press, so an instruction that reads its own target, such as <code>ADD R1, R1, R2</code>, never holds still. The lab tells you when that happens.</p>
+    <p>Set the 16 switches to an instruction and press the centre button (BTNC) to execute it. On the Nexys A7, this input became active after the stored program finished.</p>
+    <p class="fp-note">The panel matched the November 2024 single-cycle Verilog across {check.programs} test programs and {check.presses_compared} button presses. Jumps and branches have no effect in switch mode. Between presses, the board executes the latched instruction on every internal clock. An instruction such as <code>ADD R1, R1, R2</code> can keep changing its own input.</p>
   </div>
 
   <div class="fp-board">

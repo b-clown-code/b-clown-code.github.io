@@ -1,27 +1,66 @@
 ---
 title: Systems and ML Portfolio
-description: An interactive 8-bit CPU lab and engineering projects in machine learning, infrastructure, and verification.
-claims: [vl-e4b-vs-stock-e4b, vl-sim-pass-definition, vl-model-sizes, cpu-sim-rtl-match, gpuq-jobs, corpus-v10]
+description: Experiments in language models, research infrastructure, and programmable hardware.
+claims: [vl-e4b-vs-stock-e4b, vl-sim-pass-definition, nb-s2, nb-klm, corpus-v10-browser, labctl-wakes, cpu-design, cpu-isa]
 ---
 
-# Systems and ML Portfolio
+# Selected experiments
 
-Engineering projects in machine learning, hardware, and verification.
+## Verilog testbench generation
 
-This is my personal research lab, where I work with AI assistants to build the code behind my machine-learning and hardware projects. I follow questions that interest me, look closely at the results, and explore new ways forward when an experiment or development path doesn't work out.
+A testbench supplies inputs to a circuit in simulation. Across two runs on the same 300 held-out circuits, testbenches from a fine-tuned model compiled and produced waveforms in 559 of 600 attempts. The stock model did so in 54. The two builds used different quantization settings. Functional coverage was unmeasured.
 
-## Selected work
+<figure data-chart="verilog-sim-passes"></figure>
 
-**Simulation-checked Verilog testbench generation.** The pipeline generates testbenches with a local language model and uses Icarus Verilog to screen training examples. Across two runs on the same held-out designs, the fine-tuned model passed 559 of 600 simulations and the stock model passed 54.
-*A pass requires a clean exit and a nonempty waveform. Functional coverage remains unmeasured, and the models use different quantization recipes.*
-[Project →](/projects/verilog-testbench-pipeline/)
+[Training data and evaluation](/projects/verilog-testbench-pipeline/)
 
-**GPU job scheduler.** A queue for a shared two-GPU workstation with per-job resource limits, approvals, and reboot recovery. The three-week snapshot recorded 1,045 regular submissions.
-*Approvals are cooperative. They depend on users and agents submitting jobs through the queue.*
-[Project →](/projects/gpu-scheduler/)
+## Model memory and compression
 
-**A provenance-tracked corpus of ancient-language text.** A data pipeline that collects, catalogs, and versions texts in Greek, Latin, Coptic, Akkadian, and other ancient languages with hash-pinned manifests. The frozen V10 corpus holds 91.2M tokens.
-*Texts span uneven scholarly sources and licences; downstream training runs are still in progress.*
-[Project →](/projects/ancient-language-corpus/) · [Live V10 browser demo →](/v10/)
+**Can a frozen model recall an answer from learned memory?** The model returned the stored answer in all 32 test episodes. In a follow-up experiment, it also returned that answer to unrelated questions. The memory could steer the response even when the question changed.
 
-[All projects](/projects/) · [How I verify results](/verification/) · [Research notebook](/notebook/)
+**Can training recover information lost during compression?** A rank-64 approximation raised test loss from 2.33 to 6.26. Training the compressed matrix to imitate the original model brought loss down to 2.75, recovering 89% of the gap on one dataset with one random seed.
+
+## Ancient Greek and Latin text generation
+
+Given a passage in Greek or Latin, ancientGPT generates a continuation. In a 75-prompt evaluation, 74 replies continued in the language of the prompt. The browser demo pairs the generated passage with word-by-word dictionary glosses.
+
+[Try ancientGPT](/v10/) · [Corpus and evaluation](/projects/ancient-language-corpus/)
+
+## Lab infrastructure
+
+<figure>
+<img src="/img/labctl-board.png" alt="Labctl status board listing a pending decision and a GPU approval request." width="1080" height="590" loading="lazy">
+<figcaption>Labctl completed 476 directives over 20.71 days. Each directive assigns a piece of research work and records its outcome. The board, shown with test data, lists decisions and GPU approvals that need attention.</figcaption>
+</figure>
+
+[Labctl](/projects/lab-orchestrator/) · [GPU scheduler](/projects/gpu-scheduler/) · [Research paper retrieval](/projects/research-library/)
+
+## Hardware projects
+
+### 8-bit FPGA processor
+
+<img src="/img/old-cpu.jpg" alt="Nexys A7 running the single-cycle processor with a value on its seven-segment display." loading="lazy">
+
+The Nexys A7 switches double as an instruction input. After the stored program finishes, a button press executes the word on the switches. A later version divides instruction execution across five pipeline stages.
+
+[Processor design and browser demos](/projects/8-bit-pipelined-cpu/)
+
+### FPGA timer with VGA output
+
+<img src="/img/old-timer.jpg" alt="Three photographs of the FPGA timer driving a monitor with different background colors." loading="lazy">
+
+Push buttons set, start, and reset the countdown. The board displays the time on its seven-segment display and a VGA monitor. Switches select the foreground and background colors.
+
+### Rock paper scissors
+
+<img src="/img/old-game.jpg" alt="Wired Arduino game with three input buttons and a character LCD." loading="lazy">
+
+Three buttons select a move. An Arduino displays the round on a character LCD and lights a red or green LED to signal the outcome.
+
+### Game Boy cartridge
+
+<img src="/img/old-cartridge.jpg" alt="Game Boy Color running three screens of the cartridge menu." loading="lazy">
+
+A business card in cartridge form. A C program built with GBDK displays a text menu and a button tester on a Game Boy Color.
+
+[All projects](/projects/)

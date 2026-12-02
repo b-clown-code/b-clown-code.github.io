@@ -12,7 +12,7 @@ claims: [vl-paired-31b, vl-dataset-rows, vl-sim-pass-definition, vl-e4b-vs-stock
 
 ## The problem
 
-Writing testbenches for hardware modules takes time. I directed the development of a pipeline to generate them, retain examples that compile and run in a simulator, and use those examples to fine-tune models small enough for one workstation. Held-out evaluations measure simulation success; they do not establish whether the testbenches check the design's behaviour.
+This pipeline generates Verilog testbenches, retains examples that compile and run in a simulator, and uses them to fine-tune models small enough for one workstation. Held-out evaluations measure simulation success; they do not establish whether the testbenches check the design's behaviour.
 
 ## What was built
 
@@ -73,10 +73,7 @@ The paired intervals are 95% bootstrap intervals from 10,000 resamples of one pa
 - **Audit.** An archive audit checked every headline count against the evaluator's records, and the totals matched. It still rates them "unresolvable": the raw waveform files from those runs were not kept, and some evaluation records are missing (counted as failures, not as passes).
 - **No transfer to writing RTL.** On VerilogEval, a benchmark of 156 RTL-writing tasks, later testbench-specialized fine-tunes scored *below* their stock base models (E4B fine-tune 40/156 vs stock 78/156). The specialization did not carry over to writing RTL.
 
-## Who did what
-
-I directed the project. I set up the hardware and the three worker machines, chose what the pipeline and the experiments had to do, decided which models to train and how to compare them, and reviewed the results. AI coding agents wrote all of the code under my direction, at first in sessions I drove and later inside my [lab orchestrator](/projects/lab-orchestrator/), which also maintained the results archive and ran the audit ([how I use AI agents](/about/#how-i-use-ai-agents)).
 
 ## Evidence
 
-The two-pass results and the simulation pass rule are in the results above. See the [verification notes](/verification/#audit) for the audit of their underlying evaluator records. The diagram under [What was built](#what-was-built) shows how the coordinator and workers exchange jobs.
+The audit of the underlying evaluator records is summarized under [Limits](#limits).

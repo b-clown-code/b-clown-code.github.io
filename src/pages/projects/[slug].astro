@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import StatusPill from '../../components/StatusPill.astro';
 import CpuLab from '../../components/cpu/CpuLab.astro';
 import { url } from '../../lib/site';
 export async function getStaticPaths() {
@@ -16,12 +15,20 @@ const d = entry.data;
   <article class="prose">
     <p class="crumb"><a href={url('/projects/')}>&larr; All projects</a></p>
     <h1>{d.title}</h1>
-    <p class="meta">
-      <StatusPill status={d.status} />
-      {d.repo && <a class="arrow-link" href={d.repo}>Source repository</a>}
-    </p>
+    {d.repo && <p><a href={d.repo}>Source repository</a></p>}
     <ul class="tags" aria-label="Technologies">{d.tags.map((t) => <li>{t}</li>)}</ul>
-    {d.lab === 'cpu' && <CpuLab />}
+    {d.lab === 'cpu' && <div class="cpu-intro">
+      <img src={url('/img/old-output.jpg')} alt="The CPU displays HELLO WORLD alongside its instruction listing" />
+      <p>The pipelined CPU sends characters to a monitor through a custom data bus. A text converter produces the assembly instructions that feed its 16-bit instruction memory.</p>
+      <img src={url('/img/old-cpu.jpg')} alt="The single-cycle CPU running on a Nexys A7 FPGA board" loading="lazy" />
+      <p>The earlier single-cycle design runs on a Nexys A7. Its switches allow instructions to be entered by hand.</p>
+    </div>}
+    {d.lab === 'cpu' && <details><summary>Open the CPU demos</summary><CpuLab /></details>}
     <Content />
   </article>
 </Base>
+
+<style>
+  .cpu-intro img { display: block; max-width: 100%; height: auto; max-height: 32rem; object-fit: contain; }
+  details > summary { cursor: pointer; font-weight: 600; padding: 1rem 0; }
+</style>

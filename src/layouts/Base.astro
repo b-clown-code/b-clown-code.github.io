@@ -4,15 +4,6 @@ import { url } from '../lib/site';
 
 interface Props { title: string; description?: string; path?: string }
 const { title, description, path = '' } = Astro.props;
-const nav = [
-  { label: 'Projects', href: url('/projects/'), match: '/projects', pill: false },
-  { label: 'CPU lab', href: url('/projects/8-bit-pipelined-cpu/'), match: '/projects/8-bit-pipelined-cpu', pill: true },
-  { label: 'ancientGPT', href: url('/v10/'), match: '/v10', pill: true },
-  { label: 'Research', href: url('/research/'), match: '/research', pill: false },
-  { label: 'How I verify', href: url('/verification/'), match: '/verification', pill: false },
-  { label: 'Notebook', href: url('/notebook/'), match: '/notebook', pill: false },
-  { label: 'About', href: url('/about/'), match: '/about', pill: false },
-];
 const fontCss = `@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap;src:url(${url('/fonts/instrument-sans-latin-wdth-normal.woff2')}) format("woff2")}`
   + [400, 500].map((w) => `@font-face{font-family:"JetBrains Mono";font-weight:${w};font-style:normal;font-display:swap;src:url(${url(`/fonts/jetbrains-mono-latin-${w}-normal.woff2`)}) format("woff2")}`).join('')
   // marker lettering on the CPU lab's tape labels only; downloaded only on pages that use it
@@ -25,7 +16,7 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324140B'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='%23E3AC72' stroke-width='2.2'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='%23E3AC72' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -38,14 +29,8 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
       <div class="g">
         <a class="name" href={url('/')}>Systems and ML Portfolio</a>
         <nav aria-label="Main">
-          {nav.map((n) => {
-            const isCurrent = n.match === '/projects'
-              ? rel.startsWith('/projects') && !rel.startsWith('/projects/8-bit-pipelined-cpu')
-              : rel.startsWith(n.match);
-            return (
-              <a href={n.href} class={n.pill ? 'nav-pill' : undefined} aria-current={isCurrent ? 'page' : undefined}>{n.label}</a>
-            );
-          })}
+          <a href={url('/projects/')} aria-current={rel === '/projects/' ? 'page' : undefined}>Projects</a>
+          <a href="https://github.com/b-clown-code">GitHub</a>
         </nav>
       </div>
     </header>
@@ -54,12 +39,8 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
       <div class="g foot-in">
         <div class="foot-id">
           <a class="foot-name" href={url('/')}>Systems and ML Portfolio</a>
-          <p class="foot-tag">Systems engineering, test infrastructure and verification.</p>
-        </div>
-        <nav class="foot-cols" aria-label="Footer">
-          <div><p class="foot-h">Work</p><a href={url('/projects/')}>Projects</a><a href={url('/projects/8-bit-pipelined-cpu/')}>CPU lab</a><a href={url('/v10/')}>ancientGPT demo</a><a href={url('/research/')}>Research library</a></div>
-          <div><p class="foot-h">Method</p><a href={url('/verification/')}>How I verify</a><a href={url('/notebook/')}>Notebook</a><a href={url('/about/')}>About</a></div>
-        </nav>
+          </div>
+        <nav aria-label="Footer"><a href={url('/about/')}>Lab hardware and credits</a></nav>
       </div>
     </footer>
   </body>

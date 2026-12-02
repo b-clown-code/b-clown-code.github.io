@@ -1,5 +1,4 @@
 ---
-import StatusPill from './StatusPill.astro';
 import QueueVisual from './visuals/QueueVisual.astro';
 import PipelineVisual from './visuals/PipelineVisual.astro';
 import SpecimenVisual from './visuals/SpecimenVisual.astro';
@@ -14,7 +13,6 @@ const H = `h${level}` as 'h2' | 'h3';
 ---
 <article class="card" id={id} data-area={area}>
   <div class="c-main">
-    <StatusPill status={status} />
     <H class="t"><a href={href}>{head}<span class="nw">{last}<span class="arr" aria-hidden="true">→</span></span></a></H>
     {text && <p class="d">{text}</p>}
     {tags.length > 0 && <ul class="tags" aria-label="Technologies">{tags.map((t) => <li>{t}</li>)}</ul>}

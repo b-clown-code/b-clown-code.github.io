@@ -13,7 +13,7 @@ claims: [gpuq-policy, gpuq-jobs, gpuq-size, gpuq-cooperative, gpuq-jobs-per-day,
 
 ## The problem
 
-Several people and automated agents share one workstation with two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti). Jobs collided over GPU memory, reboots dropped running work, and long jobs could start without review. I directed the development of gpuq to coordinate that work with resource limits, approval rules and recovery. Its three-week records show how it was used, not whether it prevented every collision.
+Several people and automated agents share one workstation with two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti). Jobs collided over GPU memory, reboots dropped running work, and long jobs could start without review. gpuq coordinates that work with resource limits, approval rules and recovery. Its three-week records show how it was used, not whether it prevented every collision.
 
 ## What was built
 
@@ -61,13 +61,5 @@ Codebase: 5,856 lines of Python in tracked non-test modules and 218 test functio
 ## Limits
 
 - **Single host.** gpuq schedules one machine, not a cluster.
-- **Cooperative approvals.** Any process running as the lab user could bypass the queue. I chose this to avoid root-owned tooling. It is a trust boundary, not a security boundary.
+- **Cooperative approvals.** Any process running as the lab user could bypass the queue. This avoids root-owned tooling. It is a trust boundary, not a security boundary.
 - **Snapshot numbers.** The regular-job counts above cover 2026-11-10 through 2026-11-30, before 2026-12-01 00:00 UTC. The 9 jobs still queued at that moment are not in the outcome counts, and the 21 Long Bake sessions are reported separately because the event-log aggregator tracks jobs submitted through the regular queue.
-
-## Who did what
-
-I set the policy, and I made the calls on each design question as the scheduler evolved: the tiers, the budgets, binding approvals to job content, the no-self-review rule, the recovery behaviour, cap-extension limits, card pinning, and keeping approvals cooperative. I reviewed the code and tests. Later additions came from problems that agents using the queue reported. AI coding agents wrote all of the code and tests under my direction ([how I use AI agents](/about/#how-i-use-ai-agents)).
-
-## Code
-
-Private. Design notes and a code walkthrough are available on request.
