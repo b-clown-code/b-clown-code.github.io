@@ -3,12 +3,12 @@
    @font-face rules are emitted by Base.astro so the URLs honour BASE_PATH. No shadows, no colour gradients. */
 :root {
   /* surfaces: canvas < card < inset (inset reads as recessed) */
-  --bg-canvas: #fafaf8; --bg-card: #ffffff; --bg-inset: #f1f1ee; --bg-hover: #f5f6f3;
-  --ink: #24180F; --sec: #6B5A4C;
+  --bg-canvas: #d1cbc1; --bg-card: #dad5cc; --bg-inset: #c8c2b8; --bg-hover: #d4cfc6;
+  --ink: #312c27; --sec: #51483f;
   --line: rgba(36, 24, 15, .13); --line-strong: rgba(36, 24, 15, .28); --line-hover: rgba(123, 69, 32, .55);
   --dot: rgba(36, 24, 15, .16);
   /* hues, each >= 4.5:1 on canvas, card and inset (contrast checked) */
-  --acc: #7B4520; --moss: #456222; --teal: #1B6561; --plum: #74407A; --clay: #A23B27; --gold: #775508;
+  --acc: #663716; --moss: #384d20; --teal: #194e4b; --plum: #633768; --clay: #802e20; --gold: #634704;
   --data: #94512A; --data-muted: #A89886;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --gut: 16px;
