@@ -67,7 +67,7 @@ Three buttons select a move. An Arduino displays the round on a character LCD an
 
 ### Game Boy cartridge
 
-<img src="/img/old-cartridge.jpg" alt="Game Boy Color running three screens of the cartridge menu." loading="lazy">
+<img src="/img/old-cartridge.jpg" alt="The labeled business-card cartridge between two photos of its menu running on a Game Boy Color." loading="lazy">
 
 A business card in cartridge form. A C program built with GBDK displays a text menu and a button tester on a Game Boy Color.
 
