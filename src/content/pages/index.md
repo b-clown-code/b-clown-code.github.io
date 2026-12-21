@@ -28,7 +28,7 @@ The AMD training study tested fused kernels from the Liger Kernel project on a f
 
 ## ancientGPT: from corpus to browser
 
-ancientGPT is a language model trained from scratch on a versioned corpus of ancient texts. The corpus records each source and its license. The project includes a custom model with approximately 202 million parameters, evaluations of its generated text, and a separate set of fine-tuned translation models.
+ancientGPT is a language model trained from scratch on a versioned corpus of ancient texts. The corpus records each source and its license. The project includes a custom model with approximately 202 million parameters, evaluations of its generated text, a set of fine-tuned translation models, and ongoing V11 follow-on work covering forensic translator audits, pre-300 CE Roman corpus recovery, and mechanistic copying and loop-reinjection probes.
 
 The public demo runs locally in the browser using WebGPU. It generates continuations of Greek and Latin passages and pairs each continuation with word-by-word dictionary glosses.
 
