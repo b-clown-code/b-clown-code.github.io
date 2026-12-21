@@ -351,6 +351,34 @@
   status: verified-caveated
   checked: 2026-11-19
 
+- id: v11-translators
+  text: "December 2026 small-model translator continuation: K2-0.9B (1,078M stored params) E6c Epoch 4 reached 56.27 chrF2 with reference-free MBR-16 (53.68 greedy, 55.45 4-beam) on akk-en and 49.68 MBR-16 (47.49 greedy) on en-akk across 366 matched rows (build-v2-366), vs 64.94 for external ATF B2c (737.7M, 4-beam; 95% paired family bootstrap CI for ATF minus E6c MBR-16 is +6.53 to +10.92). MiniCPM5-2B (2,517M stored params) E7 v3 P0c 6-direction Greco-Roman adapter scored 40.96 lat-en, 40.92 grc-en, 33.33 en-lat, 27.43 en-grc, 23.97 grc-lat, and 21.35 lat-grc (n=200 per direction) and passed the Apache-2.0 verbatim memorization gate at 0.717% (11 of 1,534 checked generations with a >=8-word training-target match across 5,538,927 indexed 8-grams). Human multi-reference calibration: independent human translators score 44.88 chrF2 on classical lat-en (n=256) and 42.73 on grc-en (n=400). Lesson L006: uncapped byte-LM BPC optimization hurts semantic fidelity (E6 RLOO dropped non-loop en-akk chrF2 by -7.93 points, 41.40 to 33.47; on E6c N=16 rollouts, argmin-BPC reranking fell to 40.28 vs 44.80 greedy), establishing a two-sided 33M band-pass filter, a blind 90M critic, and reference-free MBR-16 selection."
+  source: "k2-ancient-translation-study:LEDGER.md; k2-ancient-translation-study:runs/e7_v3_greco_roman_p0c/e7v3_sft_baseline_full_eval.json; ancient-corpus-v11:docs/TRANSLATION_RECOVERY.md; PROVENANCE_LEDGER.md (L006)"
+  caveat: "Single-reference chrF2 does not qualify a production translator; all 126 build-v2-366 Akkadian test tablets exist in public ORACC (exact ATF train split overlap unverified)."
+  status: verified-caveated
+  checked: 2026-12-21
+
+- id: v11-translator-audit
+  text: "December 17, 2026 forensic translator audit: 0/21 (0 of 21) v3 synthetic pilot survivors (17 Greek, 4 Akkadian) were judged usable as written under blind dual-pass review, keeping synthetic production and new translator adoption on hold. E9a Egyptian translator was quarantined after 88/523 memorization failures. General-purpose comparator Qwen 4 35B IQ3 outperformed E7 v3 P0c on n=25 matched en-lat rows (42.74 vs 34.75 chrF2, 0 truncations; also 45.46 vs 42.85 lat-en and 48.09 vs 43.24 grc-en, while trailing 32.00 vs 51.86 on akk-en and truncating 24/25 en-grc). In a 16-utterance operator check (8 per direction), local Qwen 4 35B-A3B UD-Q4_K_XL served as a 1.2s median (1.182s en-lat, 1.244s lat-en) Pi Latin interpreter (0.9393 and 0.9818 sequence similarity vs 0.7735 and 0.6752 for the dictionary composer)."
+  source: "ancient-corpus-v11:docs/TRANSLATION_RECOVERY.md; ancient-corpus-v11:docs/reports/ROMAN_PI_COMPARE.md"
+  caveat: "Dual-pass review measures AI reviewer consistency rather than independent philological certification; the Pi check uses 16 controlled short drafts with provisional single references."
+  status: verified-caveated
+  checked: 2026-12-21
+
+- id: roman-pre300-supply
+  text: "Pre-300 CE Roman corpus recovery: 255.37 MB (255,366,618 bytes) of dated pre-300 CE supply (33.95 MB / 33,952,688 bytes Latin and 221.41 MB / 221,413,930 bytes Greek), lifting Terence dialogue coverage from 4 to 688 of 795 exchanges with both sides fully present (and from 1 to 331 of 383 direct answers). Candid B1 contamination audit: 3.52% of the frozen B1 Latin training cache (1,779,852 of 50,517,737 content bytes across 1,017 documents) came from 3 misrouted post-300 CE Gutenberg books (Augustine's Confessions, Haririus Latinus, and Schottennius's 1566 Colloquia); classical-only claims for B1 were withdrawn."
+  source: "ancient-corpus-v11:docs/ROMAN_RECOVERY.md; ancient-corpus-v11:docs/reports/ROMAN_PILOT_RESULTS.md"
+  caveat: "The 255.37 MB inventory is an index of candidate supply before packing and near-duplicate review; Latin remains the pass-count bottleneck. The 3.52% figure is a targeted audit of 3 identified books, not an upper bound on total cache contamination."
+  status: verified-caveated
+  checked: 2026-12-21
+
+- id: roman-stage1-mechanisms
+  text: "Forge Mini (165M / 165.4M trunk: 100,396,475 trainable + 65,011,712 static Engram lookup parameters) Stage-I Latin findings: on fixed elementary templates with 3 held-out animal pairings, a disposable B1 student reached 469/576 (81.4%) clean held-out answers and 69/144 complete swap groups (from 0/576 and 0/144), but failed all 13/13 reading-retention checks and scored 0/336 on unfamiliar replacement nouns (0/144 complete groups under rephrased questions or reordered facts across all 6 runs). DynamicInductionFusion(4, 6) 4-letter copying relay: across 22 five-plus-letter families (88 prompts), supplying 4 starting letters raised the joint student from 36/88 to 88/88 (14/88 with induction ablated); with a repeated lead-in cue, both joint and local students scored 96/96 and dropped to 0/96 when induction was ablated. Hourglass <8-byte final-patch boundary blind spot: in 4 of 12 template-and-name combinations, a short (<8-byte) final name and question mark share a patch with the trailing newline, so the shifted global path cannot supply that final name for the first answer byte (the local path still sees it). Causal activation-swapping proof of looped reinjection: across 118 eligible word-swap pairs, swapping the question patch alone after Loop 1 flipped 0/118 pairs (later loops recovered via the original prelude), whereas pairing the swapped question patch with the reinjected prelude (h0) flipped 115/118 pairs after Loop 1 (116/118 after Loop 2, 114/118 after Loop 3, 108/118 after Loop 4; 118/118 when all 3 signals were swapped)."
+  source: "ancient-corpus-v11:docs/COPY_LESSON.md; ancient-corpus-v11:docs/reports/ELEMENTARY_LATIN_RESULTS.md; ancient-corpus-v11:docs/reports/ELEMENTARY_TRANSFER.md; ancient-corpus-v11:docs/reports/ROMAN_RETRIEVAL.md; ancient-corpus-v11:docs/reports/ROMAN_SELECTIVE.md"
+  caveat: "All Stage-I students are disposable single-seed or 3-order diagnostic runs starting from frozen B1 on controlled Latin drafts; none qualifies for two-speaker or conversational promotion."
+  status: verified-caveated
+  checked: 2026-12-21
+
 # ---------------------------------------------------------------- Research notebook
 - id: nb-llm3001
   text: "Latent-message interface between two models: 0.95-0.98 accuracy on 3 seeds with controls at or below 0.05; but a plain-text baseline scored 1.000, so the latent channel lost"
@@ -392,15 +420,15 @@
   source: "neural_network_research:research_kb/data/cards/*.json via scripts/export_research_library.py (counts in content/research-library.json)"
   caveat: "Paper metadata was extracted from the PDFs with model assistance; 26 author lists were never recorded (a placeholder was dropped), and some lists are truncated to 'et al.' as recorded."
   status: verified-caveated
-  checked: 2026-12-01
+  checked: 2026-12-21
 
 - id: rl-graph
-  text: "159 problems, 182 technique families and 1,935 public graph links (of 3,574 edges in the full graph; internal node types and their edges are not exported)"
-  value: {problems: 159, techniques: 182, links: 1935, full_edges: 3574}
+  text: "159 problems, 182 technique families, 23 mechanisms, 19 exported public codebases (of 22 codebase nodes in the full graph) and 1,935 public graph links (of 3,574 edges in the full graph; internal node types and their edges are not exported)"
+  value: {problems: 159, techniques: 182, mechanisms: 23, codebases_exported: 19, codebases_total: 22, links: 1935, full_edges: 3574}
   source: "neural_network_research:research_kb/data/knowledge_graph.json via scripts/export_research_library.py"
   caveat: "Problem and technique groupings are the owner's own classification, made with model assistance; two catch-all groups exist (Other Specialized Problems, Specialized Neural / Hardware Technique)."
   status: verified-caveated
-  checked: 2026-12-01
+  checked: 2026-12-21
 
 - id: memory-dual-mode
   text: "The frozen-body English adapter improved English prediction and reproduced the ancient base outputs exactly on the tested prompts with the adapter disabled. Per-mode scaling of a shared update improved reversed-text prediction in a separate interference test."
