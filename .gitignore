@@ -1,6 +1,8 @@
 node_modules
 dist
 .astro
+__pycache__/
+*.py[cod]
 
 # unpublished draft content (never commit)
 drafts/
@@ -10,6 +12,7 @@ ANCIENTGPT_RELEASE_AUDIT.md
 V10_WEBGPU_HANDOFF.md
 scripts/ancientgpt-feasibility/
 visual_example1.pdf
+old_site.pdf
 apple_ii.jpg
 ibm_model_m.jpg
 fpga_board_with_switches.png

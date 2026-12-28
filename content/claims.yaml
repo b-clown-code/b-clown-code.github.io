@@ -140,6 +140,13 @@
   status: verified
   checked: 2026-11-16
 
+- id: gpuq-dec2026
+  text: "Seven-week gpuq snapshot (2026-11-10 to 2026-12-27, cutoff 2026-12-28 00:00 UTC): 1,548 regular jobs scheduled (1,146 completed, 201 failed, 155 cancelled, 18 timed out, 9 interrupted by reboot, 16 yielded chunks, with 1 running and 2 queued at the cutoff) totaling 905.9 hours of GPU run time in finished regular-job intervals, plus 107 Long Bake sessions across 5 campaigns (91 cleanly yielded, 4 completed, 7 interrupted by reboot and resumed, 4 failed, 1 running), including 86 sessions (338.1 productive and 420.0 allocated GPU-hours, 19 preemptions, 417 SHA-256-verified checkpoint generations) on the active Forge V12 40 GB R9700 campaign. Added 2026-12-14 (commit 5cf3165): opt-in SHA-256-verified checkpoint-yield auto-resume for standard jobs (--resumable-checkpoint and --max-resumes 1 to 20, default 8) via exit code 85 (YIELDED; exit code 75 stays reserved for BUSY lock contention, exit code 0 marks final COMPLETED), verifying strictly advancing step counts and per-file SHA-256 digests before auto-requeuing and automatically re-attaching waiting --after evaluation dependents (68 enrolled resumable chunks run by 2026-12-28: 34 completed, 18 yielded, 9 cancelled, 6 failed, 1 running). Host-RAM cgroup coexistence on the 48 GB DDR4 host (38 GB reservable RAM, 1 GB headroom, 8 GB swap credit): runs 28 GB R9700 pretraining concurrently alongside 9 GB mmap-backed RTX 4060 Ti post-training and evaluation under systemd MemoryMax limits without host OOMs. Codebase at 2026-12-28 (commit 7b7ff14): 6,073 lines of tracked non-test Python and 223 test functions."
+  source: "gpuq:README.md; gpuq:AGENT_POLICY.md; gpuq commits 5cf3165..7b7ff14; gpuq event log via scripts/gpuq_stats.py (cutoff 2026-12-28T00:00Z) and read-only gpuq.db bakes/jobs tables"
+  caveat: "The two charts on the gpuq page retain the original three-week 2026-11-10 to 2026-11-30 snapshot (1,045 regular jobs); cumulative seven-week totals through 2026-12-28 00:00 UTC are reported alongside them."
+  status: live-snapshot
+  checked: 2026-12-28
+
 # ---------------------------------------------------------------- labctl
 - id: labctl-wakes
   text: "1,959 agent wakes over 20.71 days (2026-11-10 07:00 to 2026-12-01 00:00 UTC); 223 were GPU-only wakes (sole trigger: finished GPU job); 476 directives completed (DONE)"
@@ -166,6 +173,12 @@
   source: "labctl-maint:labctl/config.py; labctl-maint:labctl/core.py; labctl-maint:labctl/daemon.py; labctl-maint:labctl/admission.py; labctl-maint:labctl/gpuq_relay.py; labctl-maint:docs/CLAUDE_USAGE_READING.md"
   status: verified
   checked: 2026-12-01
+
+- id: labctl-retirement
+  text: "In December 2026 (archived 2026-12-01 after 1,959 wakes across 20.71 days and 81 studies), labctl's heavyweight wake daemon, SQLite prompt orchestration loop, and status board were retired in favor of direct repository-tracked file ledgers (ACTIVE_SCOPE.md, ROADMAP.md, LEDGER.md, and per-track JSON status receipts) paired with gpuq's SHA-256-verified checkpoint-yield scheduling (exit code 85 auto-resume and Long Bake preemption)."
+  source: "WORKSPACE_MAP.md; PROVENANCE_LEDGER.md; gpuq:README.md"
+  status: verified
+  checked: 2026-12-28
 
 # ---------------------------------------------------------------- FPGA
 - id: fpga-sim
@@ -295,6 +308,13 @@
   status: verified
   checked: 2026-11-16
 
+- id: rocm-radiance-v12
+  text: "December 2026 (through 2026-12-28) RDNA4 (R9700 32 GB) local educational inference benchmark (48 source-grounded classical packets per concurrency level, max_new_tokens 320, 0 reasoning tokens, 0% HTTP errors) and long-horizon byte-level MoE pretraining stability: llama-server Vulkan at concurrency C=8 measured 210.2 aggregate decode tokens/s (267.6K accepted answer words/GPU-h, 95.8% acceptance, 13.8 GiB peak VRAM, 174 W, 70.7% GPU utilization, 1,540 accepted words/Wh) on Gemma 4 26B-A4B (UD-IQ4_XS) and 162.8 tokens/s (208.5K accepted answer words/GPU-h, 97.9% acceptance, 23.0 GiB VRAM, 137 W, 57.8% GPU utilization, 1,525 accepted words/Wh) on Qwen4-35B-A3B (UD-Q4_K_XL + CPU PLE); ROCm vllm-radiance at C=8 measured 230.1 decode tokens/s and 409.2K accepted answer words/GPU-h (97.9% acceptance, 28.5 GiB VRAM, 222 W, 97.8% utilization, 1,846 accepted words/Wh) on Qwen3.8-27B-MXFP4 + DFlash2; standalone C++20/HIP Radiance on Apache-2.0 Qwen4-35B-A3B IQR-V4 + DFlash2 (3 speculative tokens) + NVMe disk-backed per-layer embeddings (PLE) scaled from 174.0 decode tokens/s at C=1 (292.5K accepted words/GPU-h) to 1,012.5 aggregate decode tokens/s (43.8 per-request tokens/s, 1,050 prefill tokens/s) and 1,764,467 (1.76M) accepted answer words/GPU-h (11.38 MB/GPU-h, 2.49M raw generated words/GPU-h, 91.7% acceptance, 24.9 GiB VRAM, 93.5% GPU utilization at 218 W, 8,105 accepted words/Wh) at C=32, delivering 8.46x Vulkan Qwen4-35B-A3B accepted-word throughput and 4.31x vllm-radiance Qwen3.8-27B-MXFP4. In long-horizon ROCm training on the same 32 GB R9700, Forge V12 (775.2M total parameters: 270.1M Byte-Hourglass Looped Sparse MoE backbone with grouped_mm and FP32 master weights under BF16 autocast + 502.9M static Sparse Engram with RowSparseAdamW; 15.77 GiB allocated / 16.38 GiB reserved peak VRAM at 25.1 KB/s in Gate Q2, avoiding torch.compile and FP8Linear) sustained 338.1 (338+) productive GPU-hours (29.6 GB / 1,824,254 steps, 417 SHA-256-verified checkpoint generations) across 86 yielded and resumed Long Bake sessions (19 clean preemptions, 0 non-finite loss events)."
+  source: "ancient-corpus-v11:docs/reports/EDUCATION.md; ancient-corpus-v11:ACTIVE_SCOPE.md; forge-v12:LEDGER.md; forge-v12:.local/STATE.md; PROVENANCE_LEDGER.md"
+  caveat: "Inference concurrency sweeps measured 48 source-grounded educational packets per level with thinking disabled (0 reasoning tokens); acceptance rates reflect automated verbatim-quote, 4-gram repetition, and clean-stop checks rather than human grading."
+  status: verified-caveated
+  checked: 2026-12-28
+
 # ---------------------------------------------------------------- Ancient-language corpus
 - id: corpus-v10
   text: "Frozen rights-checked V10 corpus r5: 481,670 rows, 46.2M words, 91.2M tokens (46,224,122 words and 91,189,888 tokens). Trained from-scratch 201.8M-parameter (201,768,456) QualityDecoder + Engram model (24 layers: 18 local sliding-window + 6 global, 32,768 BPE vocab, 2,048 context) achieving 1.4979 (1.498) bits per character pooled across 6,827 held-out test documents; weights published under Apache-2.0 while mixed-licence source texts are not redistributed."
@@ -378,6 +398,20 @@
   caveat: "All Stage-I students are disposable single-seed or 3-order diagnostic runs starting from frozen B1 on controlled Latin drafts; none qualifies for two-speaker or conversational promotion."
   status: verified-caveated
   checked: 2026-12-21
+
+- id: mini-wave1-actus
+  text: "Pure-ancient Wave 1 Forge Mini (165.35M / 165M parameters: 100.4M Byte-Hourglass trunk + 65M static Engram) <actus> Latin tool-use (0 English document leaks, immutable B1 untouched, 35% stratified 70/30 Latin/Greek reading replay, coda_lr_scale 0.5): the initial 7.5 MB total-exposure run (4.875 MB ancient edu + 2.625 MB replay, 224-byte evaluation cap across 32 unseen items) improved mean held-out reading BPC by -0.0077 on Latin and -0.0011 on Greek (11/13 reading genres retained, 1/32 greedy repeats, 68.8% <actus> parse and exact opus tool match, 34.4% exact argument fields). Chaining lege -> computa -> emenda -> exsequere and raising the evaluation cap to 260 bytes (v2) reached 43.8% (14/32) exact argument fields with 12/13 reading genres retained (-0.0047 Latin and -0.0030 Greek BPC, 87.5% parse and exact tool selection) at 6 MB total exposure, and 93.8% (30/32) <actus> parse and exact opus tool selection (40.6% exact fields, 11/13 reading genres, 1/32 greedy repeats, 0.2931 dev BPB) at 9 MB. Controlled 20-180 byte-distance copying diagnostic (20, 45, 90, and 180 bytes at R=4): 165M (165.35M) B1 and its Wave 1 descendants scored 0/8 across 20-180 bytes outside the 16-byte local window, whereas 775M (775.2M) Forge V12 scored 5/8 at 20 bytes zero-shot (4/8 at 45 bytes, 1/8 at 90 bytes, 0/8 at 180 bytes) and 7/8 across all 20-180 byte distances after SFT."
+  source: "ancient-corpus-v11:docs/reports/EDUCATION.md; ancient-corpus-v11:ACTIVE_SCOPE.md"
+  caveat: "Single-seed Wave 1 SFT forks of frozen B1 (which retains its audited 3.52% post-300 CE Gutenberg contamination); argument copying across >16-byte spans remains bottlenecked on the 165M base."
+  status: verified-caveated
+  checked: 2026-12-28
+
+- id: forge-v12-emergence-sft
+  text: "Forge V12 (775.2M / 775M parameters: 270M / 270.1M Byte-Hourglass Looped Sparse MoE backbone [4 shared 16+1 top-2 MoE blocks, dense prelude and coda, IterAdaLN, EpisodicLoopPort, and DynamicInductionFusion] + 503M / 502.9M static Sparse Engram): by 2026-12-28, past 29.6 GB (29.61 GB, step 1,807,365+ / 1,824,254) and 338.1 (338) productive GPU-hours across 86 sessions of its 40 GB FineWeb-Edu pretraining run on R9700, with a 12.5 GB (2,067,381-document) 14-domain human open-licensed corpus staged for the 30 to 40 GB (30.00 GB) Stage-2 continuation (0 closed-model synthetic bytes, 0 NC/ND bytes). Across 5 frozen E0 pretraining milestones (0.40, 2.10, 5.24, 10.49, and 20.97 GB FineWeb-Edu), 64-doc FineWeb-Edu BPB at R=4 dropped monotonically 1.2772 -> 1.1135 -> 1.0855 -> 1.0683 -> 1.0618 (-0.0288 to -0.0369 from R=1 to R=4), 48-byte 4-gram loops fell from 70.0% to 0.0% by 10.49 GB, and causal boundary-anchored Linear Ridge and 2-layer MLP internal loop probes (n=50 group-disjoint counterfactual families across Loops 1..4) reached 100% (100.0%) linear and MLP separability from Loop 1 onward on individual quantity magnitude, semantic role direction, negation polarity, and morphological number (70.0% linear / 82-87% MLP on evidence-response conflict), while pairwise comparative_quantity stayed near chance at 54% (54.0% linear / 67.0% MLP at post_coda and 55.0% Loop 4 pre_coda linear on raw 20.97 GB, and 54.0% linear / 65.0% MLP at post_coda and 53.0% Loop 4 pre_coda linear after a matched +40 MB FineWeb-only continued-pretraining control [2.2 GPU-h] that scored 1/10 sealed MVI targets, 3.3% -> 13.3% counterfactual both-halves, 0.0% -> 2.5% two-step relational reasoning, 0.0% carry addition, and 1.0% [0/16 pairs] unseen-template holdout at 1.0713 FineWeb BPB). A 30 MB (30.00 MB) E08-aligned atomic-digit place-value SFT run (v7, selective_backbone: 64.55M FP32 trainable backbone parameters with 710.69M BF16 Engram and routed-expert parameters frozen, 381,158 unique rows, 16% FineWeb-Edu replay, 7.7 GPU-h on RTX 4060 Ti, splitting multi-digit numbers such as 160 into whitespace-separated 1-byte digit patches 1 6 0 with 49.96% < / 50.04% > operator parity) lifted post_coda linear comparative_quantity separability to 87% (87.0% linear / 86.0% MLP, +33 / +33.0 percentage points; Loop 4 pre_coda linear 55.0% -> 71.0%, Loop 1 MLP 55.0% -> 80.0%), raised unseen multi-digit carry addition (e2_inv) 14x from 5% (5.0% on whole-number v6; 0.0% raw) to 70% (70.0%, 14/20), and passed 8/10 sealed MVI targets (80% / 80.0% counterfactual both-halves vs >=75% target, 80% / 80.0% two-step relational reasoning vs >=70% target [70% / 100% / 80%], 70.0% simple quantity comparisons [39/40 = 97.5% digit inequalities, 8/20 pairs vs >=85% target], 40.0% irrelevant-premise invariance [vs >=85% target], 100.0% clean termination with 0.0% 4-gram loops across 48-384 bytes, 52.1% [10/16 pairs] unseen-template English holdout across n=96 items [55.2% at 20 MB], and 1.0916 FineWeb-Edu 64-doc retention BPB)."
+  source: "ancient-corpus-v11:docs/reports/EDUCATION.md; ancient-corpus-v11:ACTIVE_SCOPE.md; forge-v12:LEDGER.md; forge-v12:docs/V12_LOOPED_MOE_SPEC.md; forge:store/datasets/stage2_mix_12_5gb/manifest.json"
+  caveat: "Single-seed SFT runs on the frozen 20.97 GB V12 milestone; 2 of 10 sealed MVI targets (simple quantity comparison pairs >=85% and irrelevant-premise invariance >=85%) remain below target at 70.0% and 40.0% due to implicit (> / <) x (max / min) slot binding and unsplit 3-digit operands."
+  status: verified-caveated
+  checked: 2026-12-28
 
 # ---------------------------------------------------------------- Research notebook
 - id: nb-llm3001

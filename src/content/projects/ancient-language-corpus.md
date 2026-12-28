@@ -1,6 +1,6 @@
 ---
 title: A provenance-tracked corpus of ancient-language text
-summary: A data pipeline that collects, catalogs and versions texts in Greek, Latin, Coptic, Akkadian and other ancient languages with hash-pinned manifests, paired with a browser-native 201.8M decoder, open-weights translation adapters, and December 2026 V11 translator audits and pre-300 CE Roman mechanistic probes.
+summary: A data pipeline that collects, catalogs, and versions Greek, Latin, Coptic, and Akkadian texts with hash-pinned manifests, paired with a browser-native 201.8M decoder, open-weight translation adapters, and mechanistic studies on recurrent byte-level models.
 status: Released (V10) · Active (V11)
 order: 7
 area: ml
@@ -8,7 +8,7 @@ metric: "91.2M V10 tokens · 255.37 MB pre-300 CE supply"
 tags: [Python, SQLite FTS5, PyTorch, ONNX WebGPU, LoRA, data provenance]
 repo: https://huggingface.co/collections/bclownin/ancient-corpus-and-translator-collection-6b0effe0a1174f78c5b2fbf8
 visual: specimen
-claims: [corpus-v10, corpus-v9, corpus-360m-run, corpus-retrieval, case-bf16, corpus-v10-languages, corpus-v10-browser, ancient-translators, v11-translators, v11-translator-audit, roman-pre300-supply, roman-stage1-mechanisms]
+claims: [corpus-v10, corpus-v9, corpus-360m-run, corpus-retrieval, case-bf16, corpus-v10-languages, corpus-v10-browser, ancient-translators, v11-translators, v11-translator-audit, roman-pre300-supply, roman-stage1-mechanisms, mini-wave1-actus, forge-v12-emergence-sft]
 ---
 
 ## The problem
@@ -50,9 +50,9 @@ All 6 repositories in the public release live under [`bclownin` on Hugging Face]
 - [`ancient-translator-granite-3b`](https://huggingface.co/bclownin/ancient-translator-granite-3b), [`ancient-translator-granite-8b`](https://huggingface.co/bclownin/ancient-translator-granite-8b), and [`ancient-translator-gemma-12b`](https://huggingface.co/bclownin/ancient-translator-gemma-12b) — multilingual ancient-to-modern LoRA adapters (including the rank-32 `B-3B` Akkadian continued-pretraining variant)
 - [`ancient-translator-eval`](https://huggingface.co/datasets/bclownin/ancient-translator-eval) — family-cluster bootstrap evaluation harness, deterministic rebuilders, and 300 Public Domain held-out Bible verses
 
-## December 2026 Continuation — V11 Translators, Forensic Audit & Pre-300 CE Roman Research
+## December 2026 Continuation — V11 Translators, Roman Tool Use & Forge V12 Emergence
 
-Follow-on work after the V10 release separated two questions: whether small specialist translators are trustworthy enough to synthesize ancient training text, and how a small from-scratch looped byte model (`Forge Mini`, 165M parameters) represents and copies Latin passages.
+Follow-on work after the V10 release separated three questions: whether small specialist translators are trustworthy enough to synthesize ancient training text, how a small pure-ancient looped byte model (`Forge Mini`, `165.35M` parameters) copies passages and invokes structured Latin tools, and how a larger from-scratch looped sparse MoE byte model (`Forge V12`, `775.2M` parameters) forms comparative and multi-step relational representations across pretraining and targeted SFT.
 
 ### Newer small-model translators & the December 17 audit
 
@@ -73,6 +73,31 @@ Independent human-vs-human multi-reference calibration sits at `44.88` `chrF2` f
 - **`DynamicInductionFusion(4, 6)` 4-letter copying relay.** On `22` five-plus-letter families (`88` prompts), supplying `4` starting letters jumped the joint student from `36/88` to `88/88` (`14/88` with induction ablated). With a repeated lead-in cue, both joint and local students hit `96/96` fresh words and fell to `0/96` when induction fusion was ablated.
 - **Hourglass `<8`-byte final-patch boundary blind spot.** Because the Byte-Hourglass shifts global output by one patch, in `4` of `12` copy-template and name combinations a short (`<8`-byte) final name and question mark share a patch with the trailing newline; the shifted global path cannot supply that final name for the first answer byte, leaving only the local path to see it.
 - **Causal activation-swapping proof of looped reinjection.** Across `118` eligible word-swap pairs (both original first letters correct), swapping the question patch alone after Loop `1` flipped `0/118` pairs because later loops recovered from the original prelude. Pairing the swapped question patch with the reinjected prelude (`h0`) flipped `115/118` pairs after Loop `1` (`116/118` after Loop `2`, `114/118` after Loop `3`, `108/118` after Loop `4`; `118/118` with all `3` signals swapped), proving the reinjected `h0` path carries the active recovery signal across recurrent passes.
+
+### Structured Latin tool use and copy-distance limits (165.35M)
+
+- **Latin tool calling without English training data.** Trained strictly on Latin and Greek (0 English documents, 35% authentic Latin/Greek reading replay), the 165.35M-parameter recurrent byte model (`Forge Mini`: 100.4M trunk + 65M static n-gram table) learned to invoke a structured Latin tool harness (`lege`, `computa`, `emenda`, `exsequere`, `quaere`). Chaining read-compute-edit calls so arithmetic was delegated to the calculator tool raised valid tool-call syntax and tool selection to 93.8% (30/32) at 9 MB of supervised exposure (43.8% exact argument fields and 12 of 13 reading genres retained at 6 MB, improving mean held-out reading loss by −0.0047 BPC on Latin and −0.0030 on Greek).
+- **Why exact arguments lagged tool choice.** A byte-distance retrieval probe across 20, 45, 90, and 180 intervening bytes isolated the bottleneck: once an unfamiliar word or number fell outside the 165M model's 16-byte local decoder window, exact copying dropped to 0 of 8 at every distance. On the same probe, a 775.2M recurrent byte model (`Forge V12`) reached 5 of 8 zero-shot at 20 bytes and 7 of 8 across all four distances after fine-tuning.
+
+### Loop-probe emergence and digit-level reasoning in a 775.2M byte model
+
+To separate curriculum design from the 165M copy bottleneck without mixing English into the ancient-only model, reasoning experiments ran on frozen checkpoints of `Forge V12` (775.2M parameters: a 270M recurrent Byte-Hourglass Sparse MoE backbone with 4 shared top-2 expert blocks, paired with a 503M static n-gram table). By December 28 its 40 GB pretraining run on the R9700 had passed 29.6 GB (338 productive GPU-hours across 86 sessions), with a 12.5 GB, 14-domain open-licensed human corpus (2,067,381 documents, 0 synthetic bytes) prepared for the final 30 to 40 GB stage.
+
+- **What next-byte pretraining builds on its own (0.40 to 20.97 GB).** Across 5 frozen checkpoints (0.40, 2.10, 5.24, 10.49, and 20.97 GB of FineWeb-Edu), held-out loss at 4 recurrent loops fell monotonically from 1.2772 to 1.0618 BPB (−0.0288 to −0.0369 BPB improvement from 1 to 4 loops at every scale), and 4-gram repetition loops fell from 70.0% to 0.0% by 10.49 GB. Linear Ridge and 2-layer MLP probes over 50 counterfactual prompt families reached 100% accuracy from Loop 1 onward on individual number magnitude, active-versus-passive semantic roles, negation, and grammatical number, yet pairwise number comparison stayed near chance at 54.0% linear (67.0% MLP)—and remained flat at 54.0% after an equal-compute 40 MB continued-pretraining control on FineWeb-Edu.
+- **Aligning arithmetic with byte-patch boundaries (30 MB fine-tuning).** Because the model segments text into patches at whitespace boundaries, contiguous multi-digit numbers (`160`) land in single multi-byte patches that hide place value. Formatting worked comparisons and column carries as space-separated single digits (`1 6 0`, 30 MB total exposure with 16% FineWeb replay, 7.7 GPU-hours on an RTX 4060 Ti while keeping all 710.69M n-gram and routed-expert weights frozen) built a linear comparison representation inside the recurrent trunk and readout (87.0% linear probe, +33.0 percentage points), raised multi-digit carry addition on held-out number ranges from 5.0% to 70.0%, and passed 8 of 10 held-out reasoning gates:
+
+| Evaluation (20.97 GB `Forge V12` checkpoint) | Base 20.97 GB | +40 MB web CPT (2.2 GPU-h) | 30 MB space-digit SFT (7.7 GPU-h) |
+|---|---:|---:|---:|
+| Post-readout pairwise comparison probe (Linear / MLP) | 54.0% / 67.0% | 54.0% / 65.0% | 87.0% / 86.0% (+33.0 pp) |
+| Loop 4 trunk pairwise comparison probe (Linear) | 55.0% | 53.0% | 71.0% |
+| Held-out reasoning gates passed | 1/10 | 1/10 | 8/10 |
+| Counterfactual pairs, both directions correct (target ≥75%) | 3.3% | 13.3% | 80.0% |
+| Two-step relational reasoning (target ≥70%) | 0.0% | 2.5% | 80.0% |
+| Multi-digit carry addition on unseen ranges | 0.0% (5.0% whole-number) | 0.0% | 70.0% (14/20) |
+| Unseen-template holdout (96 items, 0 vocabulary overlap) | — | 1.0% (0/16 pairs) | 52.1% (10/16 pairs; 55.2% at 20 MB) |
+| Held-out FineWeb-Edu retention (64 docs, BPB ↓) | 1.0618 | 1.0713 | 1.0916 |
+
+Inspecting the remaining failures showed that 39 of 40 (97.5%) digit-level inequalities in the comparison suite were already correct; the 2 missed thresholds (paired entity comparisons at 70.0% vs ≥85%, and distractor-sentence invariance at 40.0% vs ≥85%) came from mapping the winning number back to the right person's name across longer 3-digit traces and from unsplit 3-digit operands in addition.
 
 ## Limits
 
