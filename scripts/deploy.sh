@@ -30,5 +30,9 @@ elif [ "$?" -ne 2 ]; then
     exit 1
 fi
 
-commit=$(git commit-tree "$tree" "$@" -m "Publish portfolio from $(git rev-parse --short HEAD)")
+dirty=
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    dirty=-dirty
+fi
+commit=$(git commit-tree "$tree" "$@" -m "Publish portfolio from $(git rev-parse --short HEAD)$dirty")
 git push origin "$commit:$ref"
