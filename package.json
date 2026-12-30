@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy": "sh scripts/deploy.sh",
     "preview": "astro preview",
     "check:claims": "python3 scripts/check_claims.py",
     "check:scrub": "python3 scripts/check_scrub.py",

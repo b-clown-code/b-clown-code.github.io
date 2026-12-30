@@ -5,7 +5,7 @@ The Astro portfolio uses local fonts, static HTML and CSS. The homepage pairs a 
 ## Run locally
 
 ```sh
-npm ci                           # use Node 24 as in the Pages workflow
+npm ci                           # use Node 24
 npm run dev                      # dev server
 npm run build && npm run check   # production build + all checks
 ```
@@ -50,7 +50,9 @@ Deep green and warm ivory with three tonal surfaces (`--bg-canvas`, `--bg-card`,
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds, runs the checks and deploys with the official Pages actions. It runs on every push to `main` and can also be started by hand. Set the repo variable `BASE_PATH` if the site is not served from the root.
+The Astro source lives on `main`. GitHub Pages serves the root of `gh-pages`. Pushing to `main` leaves the live site unchanged.
+
+After committing the source changes, run `npm run deploy` from the project root. The command builds the current working directory for the root domain, runs the checks, and pushes just the contents of `dist/` to `gh-pages`. It leaves your checkout and staged files alone. The `.nojekyll` marker keeps Astro’s generated assets intact. GitHub manages the final Pages deployment.
 
 ## ancientGPT live demo
 
