@@ -1,5 +1,5 @@
 // Compact pipeline view for the home-page teaser: the five stages and a short pipeline diagram.
-// frameHTML() is used at build time (static frame) and in the browser (animation), so both render the same markup.
+// frameHTML() is used at build time (static frame) and in the browser (step control), so both render the same markup.
 import { assemble, decode } from './isa.ts';
 import { reset, step, evaluate, drained, type CpuState, type Signals, type Tag } from './core.ts';
 import { PRESETS } from './presets.ts';
@@ -20,14 +20,14 @@ export function simulate(presetId = 'fibonacci', max = 600): Run {
 }
 
 const COLS = 9, ROWS = 5;
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 export function frameHTML(run: Run, c: number): string {
   const { words, states, sigs } = run;
   const s = states[c], g = sigs[c];
   const stage = (name: string, tag: Tag | null, word: number, note = '') => {
     const d = decode(word);
-    const body = tag || name === 'IF' ? `<b class="tz-k k-${d.kind}">${esc(d.text)}</b>` : '<b class="tz-k k-empty">—</b>';
+    const body = tag || name === 'IF' ? `<b class="tz-k k-${d.kind}" title="${esc(d.text)}">${esc(d.text.split(" ")[0])}</b>` : '<b class="tz-k k-empty">—</b>';
     return `<li class="${note ? 'tz-' + note : ''}"><span class="tz-n">${name}</span>${body}</li>`;
   };
   const wordAt = (t: Tag | null) => (t ? words[t.addr] ?? 0 : 0);
@@ -38,10 +38,10 @@ export function frameHTML(run: Run, c: number): string {
     stage('MEM', s.exmem.tag, wordAt(s.exmem.tag), g.branch ? 'br' : ''),
     stage('WB', s.memwb.tag, wordAt(s.memwb.tag)),
   ].join('');
-  const event = g.jumpClear ? 'Branch taken: younger instructions flushed'
-    : g.stall ? (g.stallReason === 'load-use' ? 'Load-use stall: decode holds one cycle' : 'Branch in EX: fetch stalls')
+  const event = g.jumpClear ? 'Branch flushes younger instructions'
+    : g.stall ? (g.stallReason === 'load-use' ? 'Decode waits for a load' : 'Fetch waits for the branch')
     : (g.forwardA || g.forwardB) && s.idex.funct >> 3 !== 1 ? `Forwarding into the ALU from ${Math.max(g.forwardA, g.forwardB) === 2 ? 'EX/MEM' : 'MEM/WB'}`
-    : 'Steady state: one instruction per clock';
+    : 'Pipeline advances';
 
   // pipeline diagram for the last COLS cycles
   const start = Math.max(0, c - COLS + 1);

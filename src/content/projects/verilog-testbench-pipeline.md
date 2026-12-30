@@ -2,7 +2,7 @@
 title: Distributed Verilog testbench pipeline
 summary: A server and two laptops shared testbench generation, circuit simulation, and waveform processing through an HTTP work queue.
 status: Prototype
-order: 2
+order: 5
 area: infrastructure
 repo: https://github.com/b-clown-code/verilog-llm
 tags: [Python, Verilog, Icarus Verilog, LoRA, llama.cpp, ROCm]

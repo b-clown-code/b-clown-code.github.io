@@ -313,7 +313,13 @@ function initGraph(D: Data, paper: Map<number, P>, topic: Map<number, T>) {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-topic]');
     if (b) { focusTopic(+b.dataset.topic!); sheet.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' }); }
   });
-  pressGroup($('[data-gcats]')!, 'c', (v) => { cat = v; sel = null; build(); });
+  const topItems = $$('[data-toplist] > li');
+  pressGroup($('[data-gcats]')!, 'c', (v) => {
+    cat = v; sel = null;
+    sheet.innerHTML = '<p class="rl-sheet-empty">Select a topic or a paper.</p>';
+    topItems.forEach((li) => { li.hidden = cat !== 'all' && li.dataset.c !== cat; });
+    build();
+  });
 
   function focusTopic(id: number) {
     const n = nodes.get(`t${id}`);

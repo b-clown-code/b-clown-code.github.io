@@ -97,11 +97,11 @@ const ops: [string, string, string][] = [
 
   <div class="fp-grid">
     <section class="pane" aria-labelledby="fp-ch-h">
-      <div class="pane-head"><h3 id="fp-ch-h">Challenges</h3><p class="pl-n" data-fp-score>0 of 4 solved</p></div>
+      <div class="pane-head"><h2 id="fp-ch-h">Challenges</h2><p class="pl-n" data-fp-score>0 of 4 solved</p></div>
       <ol class="fp-ch" data-fp-ch></ol>
     </section>
     <section class="pane" aria-labelledby="fp-st-h">
-      <h3 id="fp-st-h">Registers</h3>
+      <h2 id="fp-st-h">Registers</h2>
       <ol class="regs" data-fp-regs></ol>
       <div class="fp-mem-wrap">
         <p class="pl">Data memory <span class="pl-n">(non-zero bytes)</span></p>
@@ -111,13 +111,13 @@ const ops: [string, string, string][] = [
       <ol class="fp-log" data-fp-log aria-live="polite"></ol>
     </section>
     <section class="pane" aria-labelledby="fp-op-h">
-      <h3 id="fp-op-h">Reference card</h3>
+      <h2 id="fp-op-h">Reference card</h2>
       <p class="fp-fmt"><span class="c-f">funct 15:11</span> <span class="c-t">RT 10:8</span> <span class="c-i">imm 7:0</span>, with <span class="c-a">RA 5:3</span> and <span class="c-b">RB 2:0</span> inside the immediate.</p>
       <table class="fp-ops">
         <thead><tr><th>Op</th><th>funct</th><th>Effect</th></tr></thead>
-        <tbody>{ops.map(([m, f, e]) => <tr data-fp-funct={f} title={`Click to set funct switches to ${f} (${m})`}><td>{m}</td><td class="c-f">{f}</td><td>{e}</td></tr>)}</tbody>
+        <tbody>{ops.map(([m, f, e]) => <tr data-fp-funct={f} title={`Set funct switches to ${f} (${m})`}><td><button type="button" class="fp-op-btn" aria-label={`Set funct switches to ${f} for ${m}`}>{m}</button></td><td class="c-f">{f}</td><td>{e}</td></tr>)}</tbody>
       </table>
-      <p class="pl-n">Click any opcode row to set its funct switches. LINK 10010, JUMP 10011 and BEQ 10100 have no effect in switch mode.</p>
+      <p class="pl-n">Select any opcode to set its funct switches. LINK 10010, JUMP 10011 and BEQ 10100 have no effect in switch mode.</p>
     </section>
   </div>
 </div>

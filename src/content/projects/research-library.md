@@ -1,8 +1,8 @@
 ---
 title: Research library
 summary: A knowledge graph and searchable catalog connecting research papers by problem and technique.
-status: In progress
-order: 8
+status: Public demo
+order: 6
 area: ml
 metric: "346 papers, 1,935 graph links"
 tags: [Knowledge graph, Python, TypeScript, Canvas]
@@ -12,9 +12,9 @@ claims: [rl-papers, rl-graph]
 
 ## Paper retrieval
 
-The research library links papers by the problems they address and the techniques they use. Starting from a topic, a reader can inspect related papers and their publication details.
+The research library groups papers by the problems they target and the techniques they use, so you can start from a topic and follow it to related papers and publication details.
 
-For example, *8-bit Optimizers via Block-wise Quantization* is indexed under the problem “Learned Optimizers and Meta Learning” and the technique “Mixed-Precision Quantization & Integer Accelerators.” The topic map brings those connections into view.
+For example, *8-bit Optimizers via Block-wise Quantization* is filed under the problem “Learned Optimizers and Meta Learning” and the technique “Mixed-Precision Quantization & Integer Accelerators.”
 
 The public [paper browser](/research/) includes a topic map and a catalog searchable by title, author, and topic. Catalog search matches keywords in the exported metadata.
 

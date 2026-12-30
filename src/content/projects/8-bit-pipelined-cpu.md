@@ -1,8 +1,8 @@
 ---
 title: 8-bit FPGA processor
-summary: An 8-bit Harvard CPU with a custom 16-bit instruction set and a 5-stage pipeline, designed in 2024. The browser lab steps the pipeline cycle by cycle and lets you program the earlier single-cycle version in binary on its switches; both are checked against the original Verilog.
+summary: I designed a pipelined CPU in Verilog. The browser simulation matched the hardware description cycle by cycle across 330 test programs.
 status: Complete
-order: 1
+order: 3
 area: hardware
 metric: "330 of 330 programs match the RTL cycle for cycle"
 tags: [Verilog, Vivado, Artix-7, Spartan-7, Icarus Verilog, TypeScript]

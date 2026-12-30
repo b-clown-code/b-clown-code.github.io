@@ -1,8 +1,8 @@
 ---
 title: labctl research orchestrator
-summary: Scheduled research tasks, recorded decisions, and resumed agent sessions after GPU jobs across a three-week November 2026 run (1,959 wakes) before being retired in December 2026 in favor of file-backed ledgers and gpuq checkpoint-yield scheduling.
-status: Complete · Retired Dec 2026
-order: 5
+summary: A research daemon coordinated experiments and recorded decisions. I retired it in favor of version-controlled notes and a dedicated GPU scheduler.
+status: Retired
+order: 7
 area: infrastructure
 metric: "1,959 agent wakes in 20.71 days"
 tags: [Python (stdlib), SQLite, systemd, event sourcing]

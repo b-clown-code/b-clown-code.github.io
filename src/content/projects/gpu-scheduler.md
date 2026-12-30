@@ -1,10 +1,10 @@
 ---
-title: gpuq — a GPU job scheduler for a shared workstation
-summary: A shared-workstation GPU queue with cgroup memory limits, approval tiers, SHA-256-verified checkpoint yield and auto-resume, and reboot recovery across seven weeks of dual-GPU operation.
-status: Complete
-order: 4
+title: gpuq — GPU job scheduling
+summary: I built a Linux scheduler that lets training jobs yield a GPU and resume from verified checkpoints. It scheduled 1,548 regular jobs in seven weeks.
+status: In use
+order: 2
 area: infrastructure
-metric: "1,548 regular jobs · 107 Long Bake sessions"
+metric: "1,548 regular jobs · 107 Long Bake sessions across 5 campaigns"
 tags: [Python, SQLite, systemd, cgroups, ROCm, CUDA, Vulkan]
 visual: queue
 repo: null
@@ -13,7 +13,7 @@ claims: [gpuq-policy, gpuq-jobs, gpuq-size, gpuq-cooperative, gpuq-jobs-per-day,
 
 ## The problem
 
-Several people and automated agents share one workstation with two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti). Jobs collided over GPU memory, reboots dropped running work, and long jobs could start without review. gpuq coordinates that work with resource limits, approval rules and recovery. Its three-week records show how it was used, not whether it prevented every collision.
+Multiple workloads and automated agents share a workstation with two GPUs (an AMD R9700 and an NVIDIA RTX 4060 Ti). Jobs collided over GPU memory, reboots dropped running work, and long jobs could start without review. gpuq coordinates that work with resource limits, approval rules and recovery. The seven-week snapshot below separates submitted jobs from completed runs.
 
 ## What was built
 

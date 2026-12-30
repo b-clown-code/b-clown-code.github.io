@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check build output (or an exact Git commit tree) for private data."""
 import argparse
+import hashlib
 import io
 import re
 import subprocess
@@ -14,6 +15,14 @@ DIST = ROOT / 'dist'
 PRIVATE = ROOT / 'scripts' / 'scrub-private.txt'
 BUILTIN = [r'ts\.net', r'192\.168\.', r'[/]mnt[/]', r'[/]home[/]']
 PHONE = re.compile(r'(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)')
+# Metadata checks cannot find contact details printed inside a photo.
+PRIVATE_PHOTO_SHA256S = {
+    '527f08c5bc50da87bfbb7fd777bb133f489db6e85777e429a8fe5ae383a05e3d',
+    'ac10c01cc460e6d8e257d32ae0b9426cbfd1e27c9b3ef9e29dfdbdb8358697d6',
+}
+PRIVATE_FILE_SHA256S = PRIVATE_PHOTO_SHA256S | {
+    '4bdc3d679f7208f84ed218363fc101979abf71c797159034178e9d4b8f1ac059',  # old portfolio PDF
+}
 IMAGE_EXT = {'.jpg', '.jpeg', '.png'}
 
 
@@ -37,23 +46,49 @@ def private_patterns():
     return strict, word_only
 
 
+EXCLUSION_HEADERS = (
+    '# unpublished draft content (never commit)',
+    '# private, owner-only files (never commit)',
+)
+
+
 def private_exclusions():
-    """Use the repository's owner-only ignore section as the exclusion list."""
+    """Use the repository's draft and owner-only ignore sections as the exclusion list."""
     ignore = (ROOT / '.gitignore').read_text().splitlines()
-    try:
-        start = ignore.index('# private, owner-only files (never commit)') + 1
-    except ValueError:
-        raise ValueError('owner-only exclusion section is missing')
-    paths = []
-    for line in ignore[start:]:
-        line = line.strip()
-        if line.startswith('#'):
-            break
-        if line:
-            paths.append(line.rstrip('/'))
-    if 'scripts/scrub-private.txt' not in paths:
+    entries = []
+    for header in EXCLUSION_HEADERS:
+        try:
+            start = ignore.index(header) + 1
+        except ValueError:
+            raise ValueError('owner-only exclusion section is missing')
+        for line in ignore[start:]:
+            line = line.strip()
+            if line.startswith('#'):
+                break
+            if line:
+                is_dir = line.endswith('/')
+                entries.append((PurePosixPath(line.rstrip('/')), is_dir))
+    if (PurePosixPath('scripts/scrub-private.txt'), False) not in entries:
         raise ValueError('private filter exclusion is missing')
-    return paths
+    if (PurePosixPath('drafts'), True) not in entries:
+        raise ValueError('drafts exclusion is missing')
+    return entries
+
+
+def is_excluded(path, exclusions):
+    parts = tuple(p.lower() for p in path.parts)
+    if not parts:
+        return False
+    dir_parts = set(parts[:-1])
+    file_name = parts[-1]
+    for ex_path, is_dir in exclusions:
+        leaf = ex_path.name.lower()
+        if is_dir:
+            if leaf in dir_parts:
+                return True
+        elif file_name == leaf:
+            return True
+    return False
 
 
 def commit_files(commit):
@@ -94,9 +129,11 @@ def main():
     bad = 0
     for name, data in files:
         path = PurePosixPath(name)
+        if path.name.lower() in {'old-cartridge.jpg', 'old_site.pdf'} or hashlib.sha256(data).hexdigest() in PRIVATE_FILE_SHA256S:
+            print('Private file found')
+            bad += 1
         # Paths and matched values are deliberately omitted from diagnostics.
-        if (any(name == x or name.startswith(x + '/') for x in exclusions) if args.commit
-                else any(path.name == PurePosixPath(x).name for x in exclusions)):
+        if is_excluded(path, exclusions):
             print('Excluded owner-only file found'); bad += 1
         unicode_text = True
         try:

@@ -1,7 +1,7 @@
-/* CPU pipeline lab: a full-bleed dark chestnut instrument band, in both colour schemes. */
+/* CPU pipeline lab: a full-bleed dark green instrument band, in both colour schemes. */
 .lab {
-  --l-bg: #1B100A; --l-bg2: #26170E; --l-panel: #2B1B11; --l-inset: #140C07;
-  --l-ink: #F3E9DA; --l-sec: #BFAC93; --l-line: rgba(243, 233, 218, .11); --l-line2: rgba(243, 233, 218, .24);
+  --l-bg: #152b29; --l-bg2: #1f3d39; --l-panel: #1c3633; --l-inset: #0f201e;
+  --l-ink: #F3E9DA; --l-sec: #c1cfcb; --l-line: rgba(243, 233, 218, .11); --l-line2: rgba(243, 233, 218, .24);
   --l-acc: #E3AC72; --l-teal: #74C5BB; --l-plum: #CDA0D2; --l-clay: #EE917B; --l-moss: #A5C27A; --l-gold: #E3BC55;
   --l-fill: rgba(243, 233, 218, .07); --l-fill2: rgba(243, 233, 218, .05); --l-faint: rgba(243, 233, 218, .28);
   --l-on-acc: #24140A; --l-bevel: none;
@@ -11,6 +11,7 @@
   font-size: 15px; outline: none;
 }
 .lab-in { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gut); display: grid; gap: 18px; }
+.lab-in, .mode-pipe, .pane { grid-template-columns: minmax(0, 1fr); }
 .lab ::selection { background: color-mix(in srgb, var(--l-acc) 40%, transparent); }
 .lab [hidden] { display: none !important; }
 .lab .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -41,7 +42,6 @@
 }
 .lab .lab-bar { background: color-mix(in srgb, var(--l-panel) 94%, transparent); box-shadow: var(--l-bevel); border-color: rgba(38, 32, 26, .3); }
 .lab .pane, .lab .dp-wrap { border-color: rgba(38, 32, 26, .3); }
-.lab .mem span.w { color: #F6EEDF; }
 
 /* toolbar */
 .lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 10px; background: color-mix(in srgb, var(--l-inset) 70%, transparent); border: 1px solid var(--l-line); border-radius: var(--l-r); position: sticky; top: calc(var(--hdr) + 8px); z-index: 3; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
@@ -121,7 +121,7 @@
 }
 .pane { background: var(--l-panel); border: 1px solid var(--l-line); box-shadow: var(--l-bevel); border-radius: var(--l-r); padding: 16px; min-width: 0; display: grid; gap: 12px; align-content: start; }
 .pane-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.lab h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.005em; color: var(--l-ink); }
+.lab h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.005em; color: var(--l-ink); }
 .pl { margin: 0 0 6px; font: 500 10.5px/1.2 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--l-sec); }
 .pl-n { margin: 0; font: 400 11.5px/1.3 var(--mono); color: var(--l-sec); letter-spacing: 0; text-transform: none; }
 .lab select { font: 500 13px/1 var(--mono); color: var(--l-ink); background: var(--l-inset); border: 1px solid var(--l-line2); border-radius: 8px; padding: 8px 10px; }
@@ -164,13 +164,15 @@
 .seg7 .s { fill: rgba(238, 145, 123, .1); }
 .seg7 .s.on { fill: #FF6A4D; filter: drop-shadow(0 0 3px rgba(255, 106, 77, .7)); }
 
-.mem { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; font: 400 9.5px/1 var(--mono); }
-.mem span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px; background: var(--l-inset); color: var(--l-faint); cursor: pointer; transition: background-color .3s, color .3s; }
+.mem { display: grid; gap: 2px; font: 400 9.5px/1 var(--mono); }
+.mem [role="row"] { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.mem span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px; background: var(--l-inset); color: var(--l-sec); cursor: pointer; }
 .mem span.nz { color: var(--l-ink); background: color-mix(in srgb, var(--l-acc) 16%, var(--l-inset)); }
 .mem span.slot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l-plum) 60%, transparent); }
-.mem span.w { background: color-mix(in srgb, var(--l-moss) 55%, var(--l-inset)); color: #10170A; }
+.mem span.w { background: var(--l-moss); color: #fff; }
 .mem span.r { box-shadow: inset 0 0 0 2px var(--l-teal); }
 .mem span.sel { outline: 2px solid var(--l-acc); outline-offset: 1px; }
+.mem span:focus-visible { outline-color: var(--k-blue); z-index: 1; }
 
 .tl-wrap { overflow-x: auto; }
 .tl { display: grid; font: 400 11.5px/1 var(--mono); width: max-content; }
@@ -229,8 +231,8 @@
 .led-b.on i { background: #4CC3FF; box-shadow: 0 0 6px #4CC3FF; }
 
 /* mode selector on the band: a two-position keyswitch */
-.lab .mode-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; padding: 5px; border-radius: 12px; background: rgba(10, 5, 2, .5); border: 1px solid rgba(243, 233, 218, .12); }
-.lab .mode-tabs button { display: inline-flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-radius: 8px; color: #C4B098; font: 600 14px/1 "Instrument Sans", system-ui, sans-serif; background: none; box-shadow: none; }
+.lab .mode-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; padding: 5px; border-radius: 12px; background: rgba(10, 22, 20, .5); border: 1px solid rgba(243, 233, 218, .12); }
+.lab .mode-tabs button { display: inline-flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-radius: 8px; color: #c1cfcb; font: 600 14px/1 "Instrument Sans", system-ui, sans-serif; background: none; box-shadow: none; }
 .lab .mode-tabs button span { font: 400 11px/1 var(--mono); color: inherit; opacity: .85; }
 .lab .mode-tabs button:hover { color: #F3E9DA; background: rgba(243, 233, 218, .06); }
 .lab .mode-tabs button[aria-selected="true"] { background: var(--k-alpha); color: var(--l-ink); box-shadow: inset 0 1px 0 rgba(255, 252, 244, .7), 0 2px 0 var(--k-edge); }
@@ -266,7 +268,7 @@
    field-accented caps, and a refined strip of silver duct tape with marker dots and brackets. */
 .fp-bank { display: grid; gap: 8px; padding: 14px clamp(10px, 2vw, 24px) 18px; border-radius: 12px; background: var(--l-plate); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .15); }
 .fp-bitrow, .fp-ledrow, .fp-sws, .fp-tape { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: clamp(2px, .6vw, 8px); }
-.fp-bitrow .bn { text-align: center; font: 600 10.5px/1 var(--mono); color: #F2EFE7; text-shadow: 0 1px 1px rgba(0, 0, 0, .45); opacity: .9; }
+.fp-bitrow .bn { text-align: center; font: 600 10.5px/1 var(--mono); color: #141311; }
 .fp-ledrow .ld { justify-self: center; width: 9px; height: 9px; border-radius: 50%; background: #4F4D47; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55); transition: background-color .12s, box-shadow .12s; }
 .fp-ledrow .ld.on { background: var(--led-g); box-shadow: 0 0 8px var(--led-g), inset 0 1px 1px rgba(255, 255, 255, .6); }
 .lab .fp-sws button.tsw { display: grid; justify-items: center; padding: 2px 0; min-width: 0; background: none; border: 0; border-radius: 6px; box-shadow: none; }
@@ -374,6 +376,7 @@
 .lab .fp-ops th { text-align: left; font: 500 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--l-sec); padding: 4px 6px; border-bottom: 1px solid var(--l-line2); }
 .lab .fp-ops td { padding: 4px 6px; border-bottom: 1px solid var(--l-line); }
 .lab .fp-ops td:first-child { font-weight: 600; }
+.lab .fp-ops button.fp-op-btn { padding: 2px 4px; margin: -2px -4px; border-radius: 4px; font: inherit; font-weight: 600; text-align: left; }
 .lab .fp-ops tbody tr[data-fp-funct] { cursor: pointer; transition: background-color .1s; }
 .lab .fp-ops tbody tr[data-fp-funct]:hover { background: var(--l-fill); }
 
@@ -384,6 +387,13 @@
 .lab details[open] > summary { margin-bottom: 0; }
 .lab .fp-ind { align-self: start; }
 .mode-pipe { display: grid; gap: 18px; }
+@media (max-width: 480px) {
+  .lab-bar { position: static; }
+  .lab .lab-bar .seg:not(.small) button { padding-inline: 8px; }
+  .lab .mode-tabs button { padding-inline: 10px; }
+  .readout { margin: 0; padding: 0; gap: 10px; flex-wrap: wrap; }
+  .lab select { max-width: 100%; }
+}
 
 /* closed state: title, intro, "Try it out?" and two launch keys; a view opens below them */
 .mode-launch { display: grid; gap: 12px; }
@@ -393,6 +403,6 @@
 .lab[data-mode="none"] .mode-tabs button { padding: 16px 26px; font-size: 16px; background: var(--k-alpha); color: var(--l-ink); border: 1px solid rgba(38, 32, 26, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 3px 0 var(--k-edge), 0 5px 8px rgba(0, 0, 0, .35); }
 .lab[data-mode="none"] .mode-tabs button:hover { background: #F3F1EC; }
 .lab[data-mode="none"] .mode-tabs button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--k-edge); }
-.lab .mode-close { padding: 8px 4px; border-radius: 4px; background: none; box-shadow: none; color: #C4B098; font: 500 13px/1 var(--mono); text-decoration: underline; text-underline-offset: 3px; }
+.lab .mode-close { padding: 8px 4px; border-radius: 4px; background: none; box-shadow: none; color: #c1cfcb; font: 500 13px/1 var(--mono); text-decoration: underline; text-underline-offset: 3px; }
 .lab .mode-close:hover { color: #F3E9DA; background: none; }
 @media (scripting: enabled) { .lab:not(.js) .mode-pipe { display: none; } }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail if a number on a page is not backed by a claim listed in that page's frontmatter.
 
-Every numeric token in the page body (and the `metric` frontmatter value) (after removing frontmatter, HTML comments,
+Every numeric token in the page body (and the `summary` and `metric` frontmatter values) (after removing frontmatter, HTML comments,
 URLs and link targets) must appear in the text/value of a claim whose id is in
 the page's `claims` list, or in scripts/claims-allowlist.txt.
 """
@@ -84,6 +84,8 @@ def main() -> int:
         found = tokens(clean(body))
         for c in fm.get('cases') or []:
             found |= tokens(f"{c.get('tag', '')} {c.get('delta', '')}")  # audit-card badges are shown on the page
+        if fm.get('summary'):
+            found |= tokens(str(fm['summary']))  # shared with homepage project previews
         if fm.get('metric'):
             found |= tokens(str(fm['metric']))  # metric frontmatter is shown on the projects index
         off = sorted(t for t in found if t not in backed and t not in allow and (p.stem, t) not in page_allow)

@@ -2,14 +2,15 @@
 import '../styles/site.css';
 import { url } from '../lib/site';
 
-interface Props { title: string; description?: string; path?: string }
-const { title, description, path = '' } = Astro.props;
+interface Props { title: string; description?: string }
+const { title, description } = Astro.props;
 const fontCss = `@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap;src:url(${url('/fonts/instrument-sans-latin-wdth-normal.woff2')}) format("woff2")}`
   + [400, 500].map((w) => `@font-face{font-family:"JetBrains Mono";font-weight:${w};font-style:normal;font-display:swap;src:url(${url(`/fonts/jetbrains-mono-latin-${w}-normal.woff2`)}) format("woff2")}`).join('')
   // marker lettering on the CPU lab's tape labels only; downloaded only on pages that use it
   + `@font-face{font-family:"Permanent Marker";font-weight:400;font-style:normal;font-display:swap;src:url(${url('/fonts/permanent-marker-latin-400-normal.woff2')}) format("woff2")}`;
 const rel = Astro.url.pathname.slice(url('/').length - 1);
-const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Systems and ML Portfolio`;
+const fullTitle = `${title} | b-clown-code`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -19,7 +20,12 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
     <meta name="color-scheme" content="light" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324140B'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='%23E3AC72' stroke-width='2.2'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='%23E3AC72' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:url" content={canonical} />
+    {description && <meta property="og:description" content={description} />}
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%231c2927'/%3E%3Cpath d='M9 6v18h10a6 6 0 0 0 0-12h-5' stroke='%23f8f7f2' stroke-width='3'/%3E%3Ccircle cx='16' cy='18' r='2' fill='%23fc9467'/%3E%3C/svg%3E" />
     <link rel="preload" href={url('/fonts/instrument-sans-latin-wdth-normal.woff2')} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fontCss}></style>
   </head>
@@ -27,12 +33,19 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="g">
-        <a class="name" href={url('/')}>Systems and ML Portfolio</a>
+        <a class="name" href={url('/')} aria-label="b-clown-code home">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="currentColor" />
+            <path d="M9 6v18h10a6 6 0 0 0 0-12h-5" stroke="var(--bg-canvas)" stroke-width="3" />
+            <circle cx="16" cy="18" r="2" fill="#fc9467" />
+          </svg>b-clown-code
+        </a>
         <nav aria-label="Main">
           <a href={url('/projects/')} aria-current={rel === '/projects/' ? 'page' : undefined}>Projects</a>
-          <a class="nav-pill" href={url('/cpu-lab/')} aria-current={rel === '/cpu-lab/' ? 'page' : undefined}>CPU demos</a>
-          <a class="nav-pill" href={url('/v10/')}>ancientGPT</a>
-          <a href="https://github.com/b-clown-code">GitHub</a>
+          <a href={url('/cpu-lab/')} aria-current={rel === '/cpu-lab/' ? 'page' : undefined}>CPU lab</a>
+          <a href={url('/v10/')}>ancientGPT</a>
+          <a href={url('/about/')} aria-current={rel === '/about/' ? 'page' : undefined}>About</a>
+          <a class="profile" href="https://github.com/b-clown-code">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
@@ -40,9 +53,13 @@ const fullTitle = title === 'Systems and ML Portfolio' ? title : `${title} | Sys
     <footer class="foot">
       <div class="g foot-in">
         <div class="foot-id">
-          <a class="foot-name" href={url('/')}>Systems and ML Portfolio</a>
-          </div>
-        <nav aria-label="Footer"><a href={url('/about/')}>Lab hardware and credits</a></nav>
+          <a class="foot-name" href={url('/')}>b-clown-code</a>
+          <p class="foot-tag">Machine learning, systems software and digital hardware</p>
+        </div>
+        <nav class="foot-cols" aria-label="Footer">
+          <div><a href={url('/projects/')}>Projects</a><a href={url('/research/')}>Research library</a><a href={url('/about/')}>About my work</a></div>
+          <div><a href="https://github.com/b-clown-code">GitHub ↗</a><a href="https://huggingface.co/bclownin">Hugging Face ↗</a></div>
+        </nav>
       </div>
     </footer>
   </body>

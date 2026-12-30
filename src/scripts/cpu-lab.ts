@@ -307,22 +307,54 @@ export function mountLab(root: HTMLElement) {
     });
   }
 
+  const grid = $('[data-mem]');
   const memCells: HTMLSpanElement[] = [];
-  function renderMem(s: CpuState, prev: CpuState | null) {
-    const grid = $('[data-mem]');
-    if (!memCells.length) for (let i = 0; i < 256; i++) {
-      const e = document.createElement('span');
-      e.dataset.i = String(i);
-      if (i < 8) e.classList.add('slot');
-      e.title = `M[${i}]`;
-      grid.append(e); memCells.push(e);
+  for (let row = 0; row < 16; row++) {
+    const line = document.createElement('div');
+    line.setAttribute('role', 'row');
+    grid.append(line);
+    for (let col = 0; col < 16; col++) {
+      const i = row * 16 + col;
+      const cell = document.createElement('span');
+      cell.setAttribute('role', 'gridcell');
+      cell.tabIndex = i === 0 ? 0 : -1;
+      cell.dataset.i = String(i);
+      if (i < 8) cell.classList.add('slot');
+      cell.title = `M[${i}]`;
+      line.append(cell);
+      memCells.push(cell);
     }
+  }
+  grid.addEventListener('focusin', (ev) => {
+    const cell = ev.target as HTMLElement;
+    if (!cell.matches('[role="gridcell"]')) return;
+    memCells[Math.max(0, memSel)].tabIndex = -1;
+    memSel = Number(cell.dataset.i);
+    cell.tabIndex = 0;
+    renderMem(hist[cur], hist[cur - 1] ?? null);
+  });
+  grid.addEventListener('keydown', (ev) => {
+    const rowStart = memSel - memSel % 16;
+    const next: Record<string, number> = {
+      ArrowLeft: Math.max(rowStart, memSel - 1), ArrowRight: Math.min(rowStart + 15, memSel + 1),
+      ArrowUp: memSel - 16, ArrowDown: memSel + 16,
+      Home: ev.ctrlKey ? 0 : rowStart, End: ev.ctrlKey ? 255 : rowStart + 15,
+    };
+    if (!Object.hasOwn(next, ev.key)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    memCells[next[ev.key]]?.focus();
+  });
+  function renderMem(s: CpuState, prev: CpuState | null) {
     const memF = s.exmem.funct;
     const readAddr = memF === F.LB || memF === F.JUMP || memF === F.BEQ ? s.exmem.memAddr : -1;
     s.mem.forEach((v, i) => {
       const e = memCells[i];
       const t = fmt === 'hex' ? hex(v) : String(v);
-      if (e.textContent !== t) e.textContent = t;
+      if (e.textContent !== t) {
+        e.textContent = t;
+        e.setAttribute('aria-label', `Memory ${i}, ${fmt === 'hex' ? 'hex ' : ''}${t}`);
+      }
       e.classList.toggle('nz', v !== 0);
       e.classList.toggle('w', !!prev && prev.mem[i] !== v);
       e.classList.toggle('r', i === readAddr);
@@ -378,7 +410,7 @@ export function mountLab(root: HTMLElement) {
     // keep the instruction in decode visible without scrolling the page
     const focus = s.ifid.tag ? listItems.get(s.ifid.tag.addr) : null;
     const box = $('[data-listing]');
-    if (focus && !box.hidden) {
+    if (focus && !box.parentElement!.hidden) {
       const top = focus.offsetTop - box.offsetTop, h = focus.offsetHeight;
       if (top < box.scrollTop || top + h > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
     }
@@ -458,14 +490,25 @@ export function mountLab(root: HTMLElement) {
     }
     const tab = t.closest<HTMLElement>('[data-tab]');
     if (tab) showTab(tab.dataset.tab!);
-    const cell = t.closest<HTMLElement>('[data-mem] span');
-    if (cell) { memSel = Number(cell.dataset.i); render(); }
+    t.closest<HTMLElement>('[data-mem] span')?.focus();
   });
+  const programTabs = $$<HTMLButtonElement>('[data-tab]');
   function showTab(name: string) {
-    $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-    $('[data-listing]').hidden = name !== 'listing';
+    programTabs.forEach((b) => {
+      b.setAttribute('aria-selected', String(b.dataset.tab === name));
+      b.tabIndex = b.dataset.tab === name ? 0 : -1;
+    });
+    $('#prog-list').hidden = name !== 'listing';
     $('[data-editor]').hidden = name !== 'source';
   }
+  programTabs.forEach((tab, index) => tab.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const other = programTabs[1 - index];
+    showTab(other.dataset.tab!);
+    other.focus();
+  }));
   function setBlurb(id: string) {
     const p = PRESETS.find((x) => x.id === id);
     $('[data-blurb]').textContent = p ? p.blurb : 'Your own program. Edit the source and assemble it again at any time.';
@@ -485,7 +528,7 @@ export function mountLab(root: HTMLElement) {
   });
   root.addEventListener('keydown', (ev) => {
     const tag = (ev.target as HTMLElement).tagName;
-    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || grid.contains(ev.target as Node)) return;
     if (root.dataset.mode !== 'pipe') return;
     if (ev.key === 'ArrowRight') { ev.preventDefault(); stop(); forward(); render(); }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); stop(); back(); render(); }
@@ -541,13 +584,12 @@ export function mountLab(root: HTMLElement) {
     const i = Math.max(0, modeTabs.indexOf(document.activeElement as HTMLButtonElement));
     const next = modeTabs[(i + 1) % modeTabs.length];
     if (root.dataset.mode === 'none') { modeTabs.forEach((b) => { b.tabIndex = b === next ? 0 : -1; }); next.focus(); }
-    else setMode(next.dataset.modeTab!, true);
+    else { setMode(next.dataset.modeTab!, true); setHash(next.dataset.modeTab!); }
   });
 
   // ---------- start ----------
   const shared = fromHash();
   if (shared && load(shared, 'custom')) { $<HTMLSelectElement>('[data-preset]').value = 'custom'; setBlurb('custom'); }
   else { load(PRESETS[0].source, PRESETS[0].id); setBlurb(PRESETS[0].id); }
-  const h = location.hash;
-  setMode(h === '#front-panel' ? 'panel' : h === '#pipeline' || h.startsWith('#prog=') ? 'pipe' : 'none');
+  setMode(location.hash === '#front-panel' ? 'panel' : 'pipe');
 }

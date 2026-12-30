@@ -1,18 +1,18 @@
 ---
-title: Training and inference throughput on an AMD R9700
-summary: Measured which kernel and memory options speed up ROCm training with bitwise resume checks, alongside December 2026 RDNA4 local inference benchmarks (up to 1,012.5 decode tokens/s) and 338-hour byte-level MoE pretraining stability.
-status: Study complete; lab ongoing
-order: 6
+title: Training and inference on AMD GPUs
+summary: I benchmarked fused kernels on an AMD R9700. Training reached 1.289× baseline throughput and passed loss, gradient and checkpoint checks.
+status: Kernel benchmarks complete
+order: 4
 area: ml
 metric: "1.289× training speed · 1,012.5 decode tok/s"
 tags: [PyTorch, ROCm, HIP, Vulkan, Liger kernels, profiling]
 repo: null
-claims: [rocm-baseline, rocm-liger, rocm-rejected, rocm-radiance-v12]
+claims: [rocm-baseline, rocm-liger, rocm-rejected, rocm-radiance-v12, forge-v12-diversified-pilot]
 ---
 
 ## The problem
 
-These measurements compare training optimizations on an AMD R9700 running ROCm, with numerical behavior held constant.
+I wrote a benchmark harness and numerical checks to compare training options on an AMD R9700. In this single-model study, the adopted fused kernels reached 1.289× baseline throughput and passed loss, gradient, and checkpoint-resume checks. I also benchmarked existing third-party inference runtimes (including `Radiance`) on the same card; the reported peak is aggregate multi-request throughput, not single-request speed.
 
 ## What was built
 
@@ -49,13 +49,17 @@ Follow-on benchmarks on the same 32 GB R9700 (`gfx1201`) tested two sustained wo
 | `llama-server` Vulkan · Gemma 4 26B-A4B (4-bit) | 8 | 210.2 | 267.6K (95.8%) | 13.8 GiB | 70.7% / 174 W |
 | `llama-server` Vulkan · Qwen4-35B-A3B (4-bit, CPU embeddings) | 8 | 162.8 | 208.5K (97.9%) | 23.0 GiB | 57.8% / 137 W |
 | `vllm-radiance` ROCm · Qwen3.8-27B (MXFP4 + speculative draft) | 8 | 230.1 | 409.2K (97.9%) | 28.5 GiB | 97.8% / 222 W |
-| Custom C++20/HIP `Radiance` · Qwen4-35B-A3B (4-bit + speculative draft + NVMe embeddings) | 32 | 1,012.5 | 1,764,467 (91.7%) | 24.9 GiB | 93.5% / 218 W |
+| Third-party C++20/HIP `Radiance` · Qwen4-35B-A3B (4-bit + speculative draft + NVMe embeddings) | 32 | 1,012.5 | 1,764,467 (91.7%) | 24.9 GiB | 93.5% / 218 W |
 
 - **Eliminating the Vulkan utilization ceiling.** Turning off host-RAM prompt caching and removing batch drain barriers brought `llama-server` Vulkan to its concurrency-8 peak (210.2 and 162.8 decode tokens/s), where GPU utilization plateaued at 57.8% to 70.7%. Moving the 35B MoE model to a standalone C++20/HIP runtime with 3-token speculative decoding and NVMe-backed per-layer embeddings scaled from 174.0 decode tokens/s at concurrency 1 to 1,012.5 aggregate decode tokens/s at concurrency 32 (43.8 tokens/s per request, 8,105 accepted words/Wh)—8.46 times the accepted-word throughput of Vulkan on the same model family.
+
+I designed the workload, configured each third-party runtime and analyzed the results.
 
 ### Long-horizon pretraining stability
 
 - **338.1 productive GPU-hours across 86 sessions.** Pretraining `Forge V12` (775.2M parameters: a 270.1M recurrent byte-level MoE backbone with `grouped_mm` and FP32 master weights under BF16 autocast, plus a 502.9M sparse n-gram table updated row-sparsely in 16.38 GiB reserved VRAM at 25.1 KB/s) reached 29.6 GB of text (1,824,254 steps and 417 SHA-256-verified checkpoints across 19 preemptions for interactive jobs) with 0 non-finite loss events. `torch.compile` and FP8 linear layers were left disabled after earlier RDNA4 parity and throughput checks showed regressions.
+
+A later 1.00 GB diversified-data pilot reduced average prediction loss across 14 domains from 1.5724 to 1.2196 bits per character, while FineWeb-Edu retention loss increased from 1.0595 to 1.1125 bits per byte. As of December 30, the experimental run had reached 32.06 GB toward 40 GB.
 
 ## Limits
 

@@ -1,9 +1,81 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import CpuTeaser from '../components/cpu/CpuTeaser.astro';
+import glyphs from '../components/visuals/glyphs.json';
+import daily from '../../content/data/gpuq-per-day.json';
+import { url } from '../lib/site';
+import '../styles/home.css';
+
 const entry = (await getEntry('pages', 'index'))!;
 const { Content } = await render(entry);
+const projects = await getCollection('projects');
+const selected = [
+  { id: 'ancient-language-corpus', label: 'Machine learning', name: 'ancientGPT', action: 'Try the model', to: '/v10/', anchor: 'ancientgpt-from-corpus-to-browser' },
+  { id: 'gpu-scheduler', label: 'Infrastructure', name: 'GPU job scheduler', action: 'View job data', to: '/projects/gpu-scheduler/#results', anchor: 'research-automation-and-gpu-scheduling' },
+  { id: '8-bit-pipelined-cpu', label: 'Digital design', name: 'FPGA processor', action: 'View Verilog', to: '', anchor: 'hardware-projects' },
+].map(item => ({ ...item, data: projects.find(p => p.id === item.id)!.data }));
+const peak = Math.max(...daily.rows.map(row => row.value));
 ---
 <Base title={entry.data.title} description={entry.data.description}>
-  <article class="prose gallery"><Content /></article>
+  <div class="intro">
+    <div class="statement">
+      <h1>ML systems <span>&amp;</span> <br />digital hardware<span>.</span></h1>
+      <Content />
+      <div class="jump">
+        <a class="primary-link" href="#selected-projects">Selected projects <span aria-hidden="true">↓</span></a>
+        <a class="arrow-link" href={url('/about/')}>How I work</a>
+      </div>
+    </div>
+    <CpuTeaser />
+  </div>
+  <section id="selected-projects" class="selection" aria-labelledby="selected-heading">
+    <div class="section-head">
+      <h2 id="selected-heading">Selected projects</h2>
+      <a class="arrow-link" href={url('/projects/')}>All projects</a>
+    </div>
+    <div class="features">
+      {selected.map(({ id, label, name, action, to, anchor, data }) => (
+        <article id={anchor}>
+          <a href={url(`/projects/${id}/`)} class="feature-title">
+            {id === 'ancient-language-corpus' && (
+              <div class="print" aria-hidden="true">
+                <svg viewBox="0 0 300 120" fill="currentColor">
+                  {glyphs.glyphs.slice(0, 6).map((g, i) => <path d={g.d} transform={`translate(${25 + (i % 3) * 85} ${i < 3 ? 5 : 60})`} />)}
+                </svg>
+              </div>
+            )}
+            {id === 'gpu-scheduler' && (
+              <div class="chart-cover" title={daily.title + '. ' + daily.caption}>
+                <svg viewBox="0 0 300 120" role="img" aria-label={daily.title + '. ' + daily.caption}>
+                  {[20, 42, 64, 86, 108].map(y => <path d={`M5 ${y} h290`} stroke="currentColor" opacity=".23" stroke-dasharray="2 3" />)}
+                  {daily.rows.map(({value, label}, i) => {
+                    const h = Math.round(value / peak * 94);
+                    return <rect x={6 + i * 13.9} y={108 - h} width="10" height={h} rx="1" fill={value === peak ? '#a64015' : 'currentColor'}><title>{label} · {value} jobs</title></rect>;
+                  })}
+                </svg>
+              </div>
+            )}
+            {id === '8-bit-pipelined-cpu' && <img width="493" height="593" src={url('/img/old-cpu.jpg')} alt="Single-cycle processor running on a Nexys A7 FPGA" />}
+            <p class="category">{label}</p>
+            <h3 id={id === '8-bit-pipelined-cpu' ? '8-bit-fpga-processor' : undefined}>{name} <span aria-hidden="true">→</span></h3>
+          </a>
+          <p class="blurb">{data.summary}</p>
+          <div class="evidence">
+            <a href={url(`/projects/${id}/`)} aria-label={`Read the ${name} case study`}>Case study</a>
+            <a href={to ? url(to) : data.repo!}>{action} <span aria-hidden="true">{to ? '→' : '↗'}</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="more-work" aria-labelledby="more-heading">
+    <h2 id="more-heading">More engineering work</h2>
+    {[
+      ['hardware-aware-training-and-inference', 'ROCm training and inference', 'Profiling, fused kernels and numerical checks', '/projects/rocm-training-throughput/'],
+      ['distributed-verilog-testbench-pipeline', 'Distributed Verilog testbenches', 'Work queues, simulation and model evaluation', '/projects/verilog-testbench-pipeline/'],
+      ['language-model-memory', 'Language model memory', 'External memory steering and reversible mode adapters', '/about/#language-model-memory'],
+      ['research-library', 'Research library', 'Search the paper catalog and explore the topic map', '/research/'],
+    ].map(([id, name, info, to]) => <a id={id} href={url(to)}><strong>{name}</strong><span>{info}</span><b aria-hidden="true">→</b></a>)}
+  </section>
 </Base>

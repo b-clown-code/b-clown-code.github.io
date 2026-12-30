@@ -1,29 +1,42 @@
 ---
-// Home-page teaser: the Fibonacci example running on the cycle model. The static frame is rendered at build time;
-// the script animates it in the browser, pauses off-screen, and stays still under reduced motion.
 import { simulate, frameHTML } from '../../lib/cpu/teaser';
+import { url } from '../../lib/site';
 const run = simulate('fibonacci');
-const START = 14; // a cycle with forwarding into the ALU and a branch stall close behind
+const start = 14;
 ---
-<div class="tz" data-tz data-start={START} role="img" aria-label="Animated view of the CPU's five pipeline stages running a Fibonacci program, with a pipeline diagram of the most recent cycles.">
-  <Fragment set:html={frameHTML(run, START)} />
-</div>
+<section class="scope" aria-label="Interactive CPU pipeline">
+  <div class="scope-head">
+    <strong>CPU pipeline</strong>
+    <span>Fibonacci</span>
+  </div>
+  <div class="tz" data-tz data-start={start}>
+    <Fragment set:html={frameHTML(run, start)} />
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-tz-live></p>
+  <div class="scope-foot">
+    <div class="steps" hidden>
+      <button type="button" data-step><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1v12l8-6zM11 1h2v12h-2z" /></svg>Step cycle</button>
+      <button type="button" data-reset>Reset</button>
+    </div>
+    <a href={url('/cpu-lab/')}>Open CPU lab <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 <script>
   import { simulate, frameHTML } from '../../lib/cpu/teaser';
-  const el = document.querySelector<HTMLElement>('[data-tz]');
-  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const run = simulate('fibonacci');
-    let c = Number(el.dataset.start) || 0, timer = 0, visible = false;
-    const tick = () => {
-      c = c + 1 >= run.states.length ? 0 : c + 1;
-      el.innerHTML = frameHTML(run, c);
-    };
-    const sync = () => {
-      const go = visible && !document.hidden;
-      if (go && !timer) timer = window.setInterval(tick, 2000);
-      if (!go && timer) { clearInterval(timer); timer = 0; }
-    };
-    new IntersectionObserver((e) => { visible = e[0].isIntersecting; sync(); }).observe(el);
-    document.addEventListener('visibilitychange', sync);
+  const el = document.querySelector<HTMLElement>('[data-tz]')!;
+  const live = document.querySelector<HTMLElement>('[data-tz-live]')!;
+  const controls = document.querySelector<HTMLElement>('.scope .steps')!;
+  const run = simulate('fibonacci');
+  let cycle = Number(el.dataset.start);
+  function show(c: number) {
+    cycle = c;
+    el.innerHTML = frameHTML(run, c);
+    const ev = el.querySelector('.tz-ev');
+    const cyc = ev?.querySelector('.tz-cyc')?.textContent?.trim() ?? '';
+    const msg = ev ? ev.textContent?.slice(cyc.length).trim() ?? '' : '';
+    live.textContent = cyc && msg ? `${cyc}: ${msg}` : (ev?.textContent?.trim() ?? '');
   }
+  controls.querySelector('[data-step]')!.addEventListener('click', () => show((cycle + 1) % run.states.length));
+  controls.querySelector('[data-reset]')!.addEventListener('click', () => show(0));
+  controls.hidden = false;
 </script>

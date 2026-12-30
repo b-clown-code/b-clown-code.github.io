@@ -14,7 +14,7 @@ const d = entry.data;
   <article class="prose">
     <p class="crumb"><a href={url('/projects/')}>&larr; All projects</a></p>
     <h1>{d.title}</h1>
-    {d.repo && <p><a href={d.repo}>Source repository</a></p>}
+    {d.repo && <p><a href={d.repo}>{d.repo.startsWith('https://huggingface.co/') ? 'Model releases on Hugging Face' : 'Source on GitHub'}</a></p>}
     <ul class="tags" aria-label="Technologies">{d.tags.map((t) => <li>{t}</li>)}</ul>
     {d.lab === 'cpu' && <div class="cpu-intro">
       <img src={url('/img/old-output.jpg')} alt="The CPU displays HELLO WORLD alongside its instruction listing" />
@@ -22,7 +22,7 @@ const d = entry.data;
       <img src={url('/img/old-cpu.jpg')} alt="The single-cycle CPU running on a Nexys A7 FPGA board" loading="lazy" />
       <p>The earlier single-cycle design runs on a Nexys A7. Its switches allow instructions to be entered by hand.</p>
     </div>}
-    {d.lab === 'cpu' && <p><a href={url('/cpu-lab/')}>Open the CPU demos</a></p>}
+    {d.lab === 'cpu' && <p><a href={url('/cpu-lab/')}>Open the CPU lab</a></p>}
     <Content />
   </article>
 </Base>

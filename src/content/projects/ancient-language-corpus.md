@@ -1,17 +1,19 @@
 ---
-title: A provenance-tracked corpus of ancient-language text
-summary: A data pipeline that collects, catalogs, and versions Greek, Latin, Coptic, and Akkadian texts with hash-pinned manifests, paired with a browser-native 201.8M decoder, open-weight translation adapters, and mechanistic studies on recurrent byte-level models.
-status: Released (V10) · Active (V11)
-order: 7
+title: ancientGPT and the ancient-language corpus
+summary: I built a corpus of ancient texts, checked the source licenses, and trained a 201.8M-parameter model from scratch. It runs in your browser.
+status: V10 released · Research ongoing
+order: 1
 area: ml
 metric: "91.2M V10 tokens · 255.37 MB pre-300 CE supply"
 tags: [Python, SQLite FTS5, PyTorch, ONNX WebGPU, LoRA, data provenance]
 repo: https://huggingface.co/collections/bclownin/ancient-corpus-and-translator-collection-6b0effe0a1174f78c5b2fbf8
 visual: specimen
-claims: [corpus-v10, corpus-v9, corpus-360m-run, corpus-retrieval, case-bf16, corpus-v10-languages, corpus-v10-browser, ancient-translators, v11-translators, v11-translator-audit, roman-pre300-supply, roman-stage1-mechanisms, mini-wave1-actus, forge-v12-emergence-sft]
+claims: [corpus-v10, corpus-v9, corpus-360m-run, corpus-retrieval, case-bf16, corpus-v10-languages, corpus-v10-browser, ancient-translators, v11-translators, v11-translator-audit, roman-pre300-supply, roman-stage1-mechanisms, mini-wave1-actus, mini-b1-exposure-confound, forge-v12-emergence-sft, forge-v12-diversified-pilot, forge-v12-curriculum-holdout]
 ---
 
-## The problem
+## From source texts to a browser model
+
+I built the corpus pipeline, trained the base decoder and translation adapters, and wrote the evaluation harnesses. The V10 weights and browser demo are public releases; the newer V11 and Forge runs below are ongoing experiments. V10 is a continuation model (it extends Latin and Greek prose in register, but does not reliably answer questions).
 
 Ancient-language text is scattered across dozens of scholarly sources, each with its own format and licence. Training a model on it needs a corpus where every row can be traced to its source, licence problems can be removed later, and train and validation data cannot leak into each other.
 
@@ -50,11 +52,12 @@ All 6 repositories in the public release live under [`bclownin` on Hugging Face]
 - [`ancient-translator-granite-3b`](https://huggingface.co/bclownin/ancient-translator-granite-3b), [`ancient-translator-granite-8b`](https://huggingface.co/bclownin/ancient-translator-granite-8b), and [`ancient-translator-gemma-12b`](https://huggingface.co/bclownin/ancient-translator-gemma-12b) — multilingual ancient-to-modern LoRA adapters (including the rank-32 `B-3B` Akkadian continued-pretraining variant)
 - [`ancient-translator-eval`](https://huggingface.co/datasets/bclownin/ancient-translator-eval) — family-cluster bootstrap evaluation harness, deterministic rebuilders, and 300 Public Domain held-out Bible verses
 
-## December 2026 Continuation — V11 Translators, Roman Tool Use & Forge V12 Emergence
+## Follow-up experiments in December 2026
 
-Follow-on work after the V10 release separated three questions: whether small specialist translators are trustworthy enough to synthesize ancient training text, how a small pure-ancient looped byte model (`Forge Mini`, `165.35M` parameters) copies passages and invokes structured Latin tools, and how a larger from-scratch looped sparse MoE byte model (`Forge V12`, `775.2M` parameters) forms comparative and multi-step relational representations across pretraining and targeted SFT.
+The main failure mode across these runs was surface fluency masking factual mistakes: translators read cleanly while silently altering names or numbers, and the Latin tool-use model picked the right tool while passing wrong arguments. Splitting formatting, tool selection, exact copying, and semantic accuracy into separate checks kept improvements on easier metrics from hiding those errors.
 
-### Newer small-model translators & the December 17 audit
+
+### Translation quality and the December 17 audit
 
 | System / Check | Measured result | Context & audit status |
 |---|---|---|
@@ -66,7 +69,7 @@ Follow-on work after the V10 release separated three questions: whether small sp
 
 Independent human-vs-human multi-reference calibration sits at `44.88` `chrF2` for classical `lat-en` (`n=256`) and `42.73` for `grc-en` (`n=400`), which explains why single-reference `chrF2` around `40.96` (`lat-en`) and `40.92` (`grc-en`) still misses major semantic defects and cannot certify synthetic data generation on its own.
 
-### Pre-300 CE Roman corpus & `Forge Mini` (165M) Stage-I mechanistic findings
+### Restoring Roman texts and testing what Forge Mini learned
 
 - **Dated pre-300 CE supply & `B1` contamination audit.** Structural recovery across TEI verse, drama, letters, and inscriptions brought the dated pre-300 CE candidate inventory to `255.37 MB` (`33.95 MB` Latin + `221.41 MB` Greek) and lifted complete two-sided Terence exchanges from `4/795` to `688/795` (`1/383` to `331/383` direct answers). Separately, a targeted cache audit found that `3.52%` of the frozen `B1` Latin training cache (`1,779,852` of `50,517,737` bytes across `1,017` documents) came from `3` misrouted post-300 CE Gutenberg books (Augustine's *Confessions*, *Haririus Latinus*, and Schottennius's `1566` *Colloquia*); classical-only claims for `B1` were withdrawn while retaining `B1` strictly as a frozen diagnostic baseline.
 - **Template generalization vs. unfamiliar vocabulary.** On fixed Latin elementary templates with `3` held-out animal pairings, a disposable `165M` `Forge Mini` student (`100,396,475` trainable + `65,011,712` static Engram parameters) rose from `0/576` to `469/576` (`81.4%`) clean held-out answers (`69/144` complete swap groups), but failed all `13/13` reading-retention checks and scored `0/336` on unfamiliar replacement nouns (`0/144` complete groups under rephrasing or fact reordering across all `6` runs).
@@ -76,12 +79,12 @@ Independent human-vs-human multi-reference calibration sits at `44.88` `chrF2` f
 
 ### Structured Latin tool use and copy-distance limits (165.35M)
 
-- **Latin tool calling without English training data.** Trained strictly on Latin and Greek (0 English documents, 35% authentic Latin/Greek reading replay), the 165.35M-parameter recurrent byte model (`Forge Mini`: 100.4M trunk + 65M static n-gram table) learned to invoke a structured Latin tool harness (`lege`, `computa`, `emenda`, `exsequere`, `quaere`). Chaining read-compute-edit calls so arithmetic was delegated to the calculator tool raised valid tool-call syntax and tool selection to 93.8% (30/32) at 9 MB of supervised exposure (43.8% exact argument fields and 12 of 13 reading genres retained at 6 MB, improving mean held-out reading loss by −0.0047 BPC on Latin and −0.0030 on Greek).
-- **Why exact arguments lagged tool choice.** A byte-distance retrieval probe across 20, 45, 90, and 180 intervening bytes isolated the bottleneck: once an unfamiliar word or number fell outside the 165M model's 16-byte local decoder window, exact copying dropped to 0 of 8 at every distance. On the same probe, a 775.2M recurrent byte model (`Forge V12`) reached 5 of 8 zero-shot at 20 bytes and 7 of 8 across all four distances after fine-tuning.
+- **Latin tool calling without English training data.** Trained strictly on Latin and Greek (0 English documents, 35% authentic Latin/Greek reading replay), the 165.35M-parameter recurrent byte model (`Forge Mini`: 100.4M trunk + 65M static n-gram table) learned to invoke a structured Latin tool harness (`lege`, `computa`, `emenda`, `exsequere`, `quaere`). Chaining read-compute-edit calls so arithmetic was delegated to the calculator tool raised valid tool-call syntax and tool selection to 93.8% (30/32) at 9 MB of supervised exposure, with 40.6% exact argument fields and 11 of 13 reading genres retained. An earlier 6 MB checkpoint reached 43.8% exact fields and retained 12 of 13 genres, improving mean held-out reading loss by −0.0047 BPC on Latin and −0.0030 on Greek. The model often chose the right tool but supplied the wrong arguments.
+- **Copy-distance failure and an exposure confound.** On a byte-distance retrieval probe across 20, 45, 90, and 180 intervening bytes, exact copying on `Forge Mini` dropped to 0 of 8 at every distance once an unfamiliar word or number fell outside its 16-byte local decoder window. On the same probe, the 775.2M `Forge V12` checkpoint at 20.97 GB reached 5 of 8 zero-shot at 20 bytes and 7 of 8 across all four distances after fine-tuning. A December 29 check showed that this gap is confounded: frozen `B1` (165.35M) only received 0.524 GB (524.29 MB) of pretraining in 1024-byte windows (roughly 40× less data than V12's 20.97 GB checkpoint), and 775.2M `Forge V12` itself scored 0 of 8 on the same probe at 0.40 GB. The comparison therefore does not isolate parameter count or local window width from pretraining exposure and context length.
 
 ### Loop-probe emergence and digit-level reasoning in a 775.2M byte model
 
-To separate curriculum design from the 165M copy bottleneck without mixing English into the ancient-only model, reasoning experiments ran on frozen checkpoints of `Forge V12` (775.2M parameters: a 270M recurrent Byte-Hourglass Sparse MoE backbone with 4 shared top-2 expert blocks, paired with a 503M static n-gram table). By December 28 its 40 GB pretraining run on the R9700 had passed 29.6 GB (338 productive GPU-hours across 86 sessions), with a 12.5 GB, 14-domain open-licensed human corpus (2,067,381 documents, 0 synthetic bytes) prepared for the final 30 to 40 GB stage.
+To separate curriculum design from the 165M copy bottleneck without mixing English into the ancient-only model, reasoning experiments ran on frozen checkpoints of `Forge V12` (775.2M parameters: a 270M recurrent Byte-Hourglass Sparse MoE backbone with 4 shared top-2 expert blocks, paired with a 503M static n-gram table). As of December 30, its experimental pretraining run had reached 32.06 GB toward 40 GB. A 1.00 GB pilot on diversified human-authored data improved average loss across 14 domains from 1.5724 to 1.2196 bits per character, while FineWeb-Edu retention loss worsened from 1.0595 to 1.1125 bits per byte. These are prediction-loss measurements, not a demonstration of general reasoning.
 
 - **What next-byte pretraining builds on its own (0.40 to 20.97 GB).** Across 5 frozen checkpoints (0.40, 2.10, 5.24, 10.49, and 20.97 GB of FineWeb-Edu), held-out loss at 4 recurrent loops fell monotonically from 1.2772 to 1.0618 BPB (−0.0288 to −0.0369 BPB improvement from 1 to 4 loops at every scale), and 4-gram repetition loops fell from 70.0% to 0.0% by 10.49 GB. Linear Ridge and 2-layer MLP probes over 50 counterfactual prompt families reached 100% accuracy from Loop 1 onward on individual number magnitude, active-versus-passive semantic roles, negation, and grammatical number, yet pairwise number comparison stayed near chance at 54.0% linear (67.0% MLP)—and remained flat at 54.0% after an equal-compute 40 MB continued-pretraining control on FineWeb-Edu.
 - **Aligning arithmetic with byte-patch boundaries (30 MB fine-tuning).** Because the model segments text into patches at whitespace boundaries, contiguous multi-digit numbers (`160`) land in single multi-byte patches that hide place value. Formatting worked comparisons and column carries as space-separated single digits (`1 6 0`, 30 MB total exposure with 16% FineWeb replay, 7.7 GPU-hours on an RTX 4060 Ti while keeping all 710.69M n-gram and routed-expert weights frozen) built a linear comparison representation inside the recurrent trunk and readout (87.0% linear probe, +33.0 percentage points), raised multi-digit carry addition on held-out number ranges from 5.0% to 70.0%, and passed 8 of 10 held-out reasoning gates:
@@ -98,6 +101,10 @@ To separate curriculum design from the 165M copy bottleneck without mixing Engli
 | Held-out FineWeb-Edu retention (64 docs, BPB ↓) | 1.0618 | 1.0713 | 1.0916 |
 
 Inspecting the remaining failures showed that 39 of 40 (97.5%) digit-level inequalities in the comparison suite were already correct; the 2 missed thresholds (paired entity comparisons at 70.0% vs ≥85%, and distractor-sentence invariance at 40.0% vs ≥85%) came from mapping the winning number back to the right person's name across longer 3-digit traces and from unsplit 3-digit operands in addition.
+
+### Did the model generalize?
+
+The follow-up run (`v8`) changed several parts of the training data at once (a wider name pool, explicit number-to-owner pointers, and unpacked multi-digit operands) using the same 20.97 GB base checkpoint and 30 MB fine-tuning budget. It passed all 10 targeted checks and raised accuracy on unseen question templates from 52.1% to 76.04%, though the combined recipe changes do not isolate a single cause. Without the worked format, it still solved only 1 of 16 bare arithmetic prompts.
 
 ## Limits
 

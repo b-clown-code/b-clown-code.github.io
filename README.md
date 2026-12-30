@@ -1,11 +1,11 @@
 # Systems and ML Portfolio
 
-A static portfolio site (Astro, plain HTML/CSS, no client framework, no analytics, no external fonts or scripts). Client-side JavaScript is vanilla TypeScript bundled by Astro, with no third-party code, and is used only by the CPU lab (`src/scripts/cpu-lab.ts` and `src/scripts/front-panel.ts`), the projects filter tabs and the research library (`src/scripts/research-lib.ts`: topic graph, catalog filter, keyword search); every page still reads correctly without it. The landing page presents experiment results and a hardware gallery.
+The Astro portfolio uses local fonts, static HTML and CSS. The homepage pairs a CPU simulator with selected projects, links to public artifacts and case studies. JavaScript adds cycle stepping, the CPU lab, project filters and the research library. The standalone ancientGPT demo can download model weights on request.
 
 ## Run locally
 
 ```sh
-npm ci
+npm ci                           # use Node 24 as in the Pages workflow
 npm run dev                      # dev server
 npm run build && npm run check   # production build + all checks
 ```
@@ -35,14 +35,14 @@ Write internal links in Markdown as absolute paths (`/projects/gpu-scheduler/`, 
 
 ## Design
 
-Warm charcoal and cream with three tonal surfaces (`--bg-canvas`, `--bg-card`, `--bg-inset`), Instrument Sans (variable; its width axis gives the condensed headlines) for prose and JetBrains Mono only for metrics, status, tags, captions and numerals. Extra hues (moss, teal, plum, clay, gold) are used for status and chart tones, always alongside words. Fonts are self-hosted in `public/fonts/` with their licences. The CPU lab's tape labels use Permanent Marker (Apache-2.0); the browser loads it only on that page. Chestnut bands (`--band*` tokens) stay dark in both colour schemes. Contrast checks and decisions are recorded in `RELEASE_REVIEW.md` §E, §F and §J.
+Deep green and warm ivory with three tonal surfaces (`--bg-canvas`, `--bg-card`, `--bg-inset`), Instrument Sans (variable; its width axis gives the condensed headlines) for prose and JetBrains Mono only for metrics, status, tags, captions and numerals. Extra hues (moss, teal, plum, clay, gold) are used for status and chart tones, always alongside words. Fonts are self-hosted in `public/fonts/` with their licences. The CPU lab's tape labels use Permanent Marker (Apache-2.0); the browser loads it only on that page. A dark green background separates the interactive pipeline and footer from the main content.
 
 ## Claims ledger and checks
 
 `content/claims.yaml` is the source of truth. Each page lists the claim ids it relies on in its `claims` frontmatter, and every number in the page text must appear in one of those claims.
 
 - `npm run check:claims`: numbers on each page are backed by that page's claims (structural exceptions in `scripts/claims-allowlist.txt`).
-- `npm run check:scrub`: check `dist/` for private strings, owner-only filenames, and JPEG/PNG EXIF or XMP metadata. Run `python3 scripts/check_scrub.py --commit HEAD` to scan an exact commit tree instead; source files may intentionally contain patterns that the check flags.
+- `npm run check:scrub`: check `dist/` for private strings, owner-only filenames, and JPEG/PNG EXIF or XMP metadata. Check new photos visually for identifying text and QR codes before adding them. Run `python3 scripts/check_scrub.py --commit HEAD` to scan an exact commit tree instead; source files may intentionally contain patterns that the check flags.
 - `npm run check:links`: internal links and anchors resolve; external links are on an allowlist.
 - `npm run check:cpu` (local only; needs `iverilog`, `vvp`, `python3`): the CPU lab's model and assembler match the CPU's Verilog cycle for cycle; writes `content/cpu-rtl-check.json`. See `scripts/cpu-rtl/README.md`.
 - `npm run check:panel`: tests for the CPU lab's front-panel (single-cycle switch mode) model, `src/lib/cpu/single.ts`. Part of `npm run check`.

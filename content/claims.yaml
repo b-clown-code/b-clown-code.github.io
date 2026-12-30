@@ -470,3 +470,24 @@
   caveat: "The dual-mode joint-body comparison tied. The follow-up reversal study found no advantage for random signs over learned scaling initialized to one."
   status: verified-caveated
   checked: 2026-12-02
+
+- id: forge-v12-diversified-pilot
+  text: "As of December 30, 2026, experimental Forge V12 Stage-2 had reached 32.06 GB toward 40 GB. A 1.00 GB diversified pilot reduced 14-domain macro character BPC from 1.5724 to 1.2196 (-22.4%), while FineWeb-Edu dev byte BPC rose from 1.0595 to 1.1125."
+  source: "ancient-corpus-v11:docs/reports/EDUCATION.md; ancient-corpus-v11:ACTIVE_SCOPE.md"
+  caveat: "Single pilot; domain macro character BPC and FineWeb byte BPC are distinct measurements. Prediction loss does not establish general reasoning ability."
+  status: verified-caveated
+  checked: 2026-12-30
+
+- id: forge-v12-curriculum-holdout
+  text: "V12 v7 and v8 used a 20.97 GB base and 30 MB SFT. V8 passed 10 of 10 targeted checks. Unseen template accuracy rose from 52.1% to 76.04%, with only 1 of 16 bare arithmetic prompts correct."
+  source: "ancient-corpus-v11:docs/reports/EDUCATION.md, December 29, section 0"
+  caveat: "The training recipe changed in several ways. These small evaluations do not isolate one cause."
+  status: verified-caveated
+  checked: 2026-12-30
+
+- id: mini-b1-exposure-confound
+  text: "December 29 clarification: frozen B1 (165.35M parameters, 32,000 steps) received 0.524 GB (524.29 MB) of pretraining in 1024-byte windows—roughly 40x less than Forge V12's 20.97 GB checkpoint (76x less than its 40 GB target). On the same byte-distance copy probe, 775.2M Forge V12 itself scored 0/8 (0 of 8) at 0.40 GB, so the 0/8 vs 7/8 comparison does not isolate parameter count or the 16-byte local window from pretraining exposure and context length."
+  source: "ancient-corpus-v11:ACTIVE_SCOPE.md; ancient-corpus-v11:docs/reports/EDUCATION.md (Dec 29 Forge Mini B1 Exposure Clarification and Dec 28 section 0a)"
+  caveat: "Context length (1024 bytes) and pretraining exposure (0.524 GB) are confounded with parameter count and local window width in the B1 vs 20.97 GB V12 comparison."
+  status: verified-caveated
+  checked: 2026-12-30

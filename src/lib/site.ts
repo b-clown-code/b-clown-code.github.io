@@ -5,7 +5,8 @@ export const url = (p: string) => BASE + p.replace(/^\//, '');
 
 export function statusClass(status: string): string {
   const s = status.toLowerCase();
-  if (s === 'complete') return 'verified';
+  if (s === 'in use' || s === 'public demo' || s.includes('released')) return 'live';
+  if (s.includes('complete')) return 'verified';
   if (s === 'in progress') return 'ongoing';
   return 'off';
 }
