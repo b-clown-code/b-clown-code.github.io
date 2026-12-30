@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Training and inference on AMD GPUs | b-clown-code</title><meta name="description" content="I benchmarked fused kernels on an AMD R9700. Training reached 1.289× baseline throughput and passed loss, gradient and checkpoint checks."><link rel="canonical" href="https://b-clown-code.github.io/projects/rocm-training-throughput/"><meta property="og:type" content="website"><meta property="og:title" content="Training and inference on AMD GPUs | b-clown-code"><meta property="og:url" content="https://b-clown-code.github.io/projects/rocm-training-throughput/"><meta property="og:description" content="I benchmarked fused kernels on an AMD R9700. Training reached 1.289× baseline throughput and passed loss, gradient and checkpoint checks."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%231c2927'/%3E%3Cpath d='M9 6v18h10a6 6 0 0 0 0-12h-5' stroke='%23f8f7f2' stroke-width='3'/%3E%3Ccircle cx='16' cy='18' r='2' fill='%23fc9467'/%3E%3C/svg%3E"><link rel="preload" href="/fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap;src:url(/fonts/instrument-sans-latin-wdth-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:500;font-style:normal;font-display:swap;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Permanent Marker";font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/permanent-marker-latin-400-normal.woff2) format("woff2")}</style><link rel="stylesheet" href="/_astro/Base.C_m5p2T-.css"><style>.cpu-intro[data-astro-cid-yq2gsstb] img[data-astro-cid-yq2gsstb]{object-fit:contain;max-width:100%;height:auto;max-height:32rem;display:block}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="g"><a class="name" href="/" aria-label="b-clown-code home"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"></rect><path d="M9 6v18h10a6 6 0 0 0 0-12h-5" stroke="var(--bg-canvas)" stroke-width="3"></path><circle cx="16" cy="18" r="2" fill="#fc9467"></circle></svg>b-clown-code</a><nav aria-label="Main"><a href="/projects/">Projects</a><a href="/cpu-lab/">CPU lab</a><a href="/v10/">ancientGPT</a><a href="/about/">About</a><a class="profile" href="https://github.com/b-clown-code">GitHub <span aria-hidden="true">↗</span></a></nav></div></header><main id="main" class="g"><article class="prose" data-astro-cid-yq2gsstb><p class="crumb" data-astro-cid-yq2gsstb><a href="/projects/" data-astro-cid-yq2gsstb>&larr; All projects</a></p><h1 data-astro-cid-yq2gsstb>Training and inference on AMD GPUs</h1><ul class="tags" aria-label="Technologies" data-astro-cid-yq2gsstb><li data-astro-cid-yq2gsstb>PyTorch</li><li data-astro-cid-yq2gsstb>ROCm</li><li data-astro-cid-yq2gsstb>HIP</li><li data-astro-cid-yq2gsstb>Vulkan</li><li data-astro-cid-yq2gsstb>Liger kernels</li><li data-astro-cid-yq2gsstb>profiling</li></ul><h2 id="the-problem">The problem</h2>
+<p>I wrote a benchmark harness and numerical checks to compare training options on an AMD R9700. In this single-model study, the adopted fused kernels reached 1.289× baseline throughput and passed loss, gradient, and checkpoint-resume checks. I also benchmarked existing third-party inference runtimes (including <code>Radiance</code>) on the same card; the reported peak is aggregate multi-request throughput, not single-request speed.</p>
+<h2 id="what-was-built">What was built</h2>
+<ul>
+<li><strong>Benchmark harness.</strong> It trains a fixed 355.6M-parameter model under different kernel and memory settings and records throughput, peak memory and power.</li>
+<li><strong>Correctness gates.</strong> Every candidate had to pass three checks before its speed counted:
+<ul>
+<li>loss parity over 100 steps,</li>
+<li>gradient agreement (cosine ≥ 0.99997),</li>
+<li>a bit-identical result after resuming from a checkpoint.</li>
+</ul>
+</li>
+</ul>
+<h2 id="results">Results</h2>
+<p>Every configuration uses one seed and runs for up to 300 steps. The baseline was repeated, and the adopted fused-kernel configuration was timed over 3 runs (1.287x to 1.289x) against 13 interleaved baseline runs. The other rows are single runs.</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th align="right" class="num">Speed</th>
+<th align="right">Peak memory</th>
+<th>Adopted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline (12,985 tokens/s; 3 runs within 0.21%)</td>
+<td align="right" class="num">1.00x</td>
+<td align="right">1.00x</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fused RMSNorm + RoPE + SwiGLU kernels</td>
+<td align="right" class="num">1.289x</td>
+<td align="right">0.867x</td>
+<td>Yes, for speed</td>
+</tr>
+<tr>
+<td>The same, plus feed-forward checkpointing</td>
+<td align="right" class="num">1.179x</td>
+<td align="right">0.669x</td>
+<td>Yes, for memory</td>
+</tr>
+<tr>
+<td>TunableOp GEMM tuning</td>
+<td align="right" class="num">1.044x</td>
+<td align="right">—</td>
+<td>No: below the adoption bar, and tuning stalled</td>
+</tr>
+<tr>
+<td>BLAS backend selection</td>
+<td align="right" class="num">~1.00x</td>
+<td align="right">—</td>
+<td>No effect</td>
+</tr>
+</tbody>
+</table>
+<figure data-chart="rocm-speed" class="chart-native"><figcaption><span class="cn-title">Training speed relative to baseline</span> Higher is faster. Baseline is 1.0.</figcaption><svg class="cn-svg cn-wide" viewBox="0 0 600 162" role="img" aria-labelledby="cn-rocm-speed-wide" xmlns="http://www.w3.org/2000/svg"><title id="cn-rocm-speed-wide">Training speed relative to baseline</title><line class="cn-ref" x1="418" x2="418" y1="18" y2="158"></line><text class="cn-tick" x="418" y="12" text-anchor="middle">baseline 1.0</text><g class="pt"><title>Fused kernels: 1.289×</title><rect class="cn-hit" x="0" y="22" width="600" height="42"></rect><text class="cn-lbl" x="0" y="38">Fused kernels</text><path class="cn-mark" d="M0 46h534.8a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-534.8z"></path><text class="cn-val" x="546.8" y="57">1.289×</text></g><g class="pt"><title>Fused kernels + FFN checkpointing: 1.179×</title><rect class="cn-hit" x="0" y="68" width="600" height="42"></rect><text class="cn-lbl" x="0" y="84">Fused kernels + FFN checkpointing</text><path class="cn-mark" d="M0 92h488.82a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-488.82z"></path><text class="cn-val" x="500.82" y="103">1.179×</text></g><g class="pt"><title>TunableOp GEMM tuning (rejected): 1.044×</title><rect class="cn-hit" x="0" y="114" width="600" height="42"></rect><text class="cn-lbl" x="0" y="130">TunableOp GEMM tuning (rejected)</text><path class="cn-mark" d="M0 138h432.39a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-432.39z"></path><text class="cn-val" x="444.39" y="149">1.044×</text></g></svg><svg class="cn-svg cn-narrow" viewBox="0 0 360 162" role="img" aria-labelledby="cn-rocm-speed-narrow" xmlns="http://www.w3.org/2000/svg"><title id="cn-rocm-speed-narrow">Training speed relative to baseline</title><line class="cn-ref" x1="231.81" x2="231.81" y1="18" y2="158"></line><text class="cn-tick" x="231.81" y="12" text-anchor="middle">baseline 1.0</text><g class="pt"><title>Fused kernels: 1.289×</title><rect class="cn-hit" x="0" y="22" width="360" height="42"></rect><text class="cn-lbl" x="0" y="38">Fused kernels</text><path class="cn-mark" d="M0 46h294.8a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-294.8z"></path><text class="cn-val" x="306.8" y="57">1.289×</text></g><g class="pt"><title>Fused kernels + FFN checkpointing: 1.179×</title><rect class="cn-hit" x="0" y="68" width="360" height="42"></rect><text class="cn-lbl" x="0" y="84">Fused kernels + FFN checkpointing</text><path class="cn-mark" d="M0 92h269.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-269.3z"></path><text class="cn-val" x="281.3" y="103">1.179×</text></g><g class="pt"><title>TunableOp GEMM tuning (rejected): 1.044×</title><rect class="cn-hit" x="0" y="114" width="360" height="42"></rect><text class="cn-lbl" x="0" y="130">TunableOp GEMM tuning (rejected)</text><path class="cn-mark" d="M0 138h238.01a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-238.01z"></path><text class="cn-val" x="250.01" y="149">1.044×</text></g></svg><details class="cn-table"><summary>Data table</summary><table><thead><tr><th scope="col">Item</th><th scope="col" class="num">Value</th></tr></thead><tbody><tr><td>Fused kernels</td><td class="num">1.289×</td></tr><tr><td>Fused kernels + FFN checkpointing</td><td class="num">1.179×</td></tr><tr><td>TunableOp GEMM tuning (rejected)</td><td class="num">1.044×</td></tr></tbody></table></details></figure>
+<figure data-chart="rocm-memory" class="chart-native"><figcaption><span class="cn-title">Peak memory relative to baseline</span> Lower uses less memory. Baseline is 1.0.</figcaption><svg class="cn-svg cn-wide" viewBox="0 0 600 116" role="img" aria-labelledby="cn-rocm-memory-wide" xmlns="http://www.w3.org/2000/svg"><title id="cn-rocm-memory-wide">Peak memory relative to baseline</title><line class="cn-ref" x1="538.8" x2="538.8" y1="18" y2="112"></line><text class="cn-tick" x="538.8" y="12" text-anchor="middle">baseline 1.0</text><g class="pt"><title>Fused kernels: 0.867×</title><rect class="cn-hit" x="0" y="22" width="600" height="42"></rect><text class="cn-lbl" x="0" y="38">Fused kernels</text><path class="cn-mark" d="M0 46h463.14a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-463.14z"></path><text class="cn-val" x="475.14" y="57">0.867×</text></g><g class="pt"><title>Fused kernels + FFN checkpointing: 0.669×</title><rect class="cn-hit" x="0" y="68" width="600" height="42"></rect><text class="cn-lbl" x="0" y="84">Fused kernels + FFN checkpointing</text><path class="cn-mark" d="M0 92h356.46a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-356.46z"></path><text class="cn-val" x="368.46" y="103">0.669×</text></g></svg><svg class="cn-svg cn-narrow" viewBox="0 0 360 116" role="img" aria-labelledby="cn-rocm-memory-narrow" xmlns="http://www.w3.org/2000/svg"><title id="cn-rocm-memory-narrow">Peak memory relative to baseline</title><line class="cn-ref" x1="298.8" x2="298.8" y1="18" y2="112"></line><text class="cn-tick" x="298.8" y="12" text-anchor="middle">baseline 1.0</text><g class="pt"><title>Fused kernels: 0.867×</title><rect class="cn-hit" x="0" y="22" width="360" height="42"></rect><text class="cn-lbl" x="0" y="38">Fused kernels</text><path class="cn-mark" d="M0 46h255.06a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-255.06z"></path><text class="cn-val" x="267.06" y="57">0.867×</text></g><g class="pt"><title>Fused kernels + FFN checkpointing: 0.669×</title><rect class="cn-hit" x="0" y="68" width="360" height="42"></rect><text class="cn-lbl" x="0" y="84">Fused kernels + FFN checkpointing</text><path class="cn-mark" d="M0 92h195.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-195.9z"></path><text class="cn-val" x="207.9" y="103">0.669×</text></g></svg><details class="cn-table"><summary>Data table</summary><table><thead><tr><th scope="col">Item</th><th scope="col" class="num">Value</th></tr></thead><tbody><tr><td>Fused kernels</td><td class="num">0.867×</td></tr><tr><td>Fused kernels + FFN checkpointing</td><td class="num">0.669×</td></tr></tbody></table></details></figure>
+<h2 id="high-concurrency-inference-and-multi-week-pretraining-on-rdna4">High-concurrency inference and multi-week pretraining on RDNA4</h2>
+<p>Follow-on benchmarks on the same 32 GB R9700 (<code>gfx1201</code>) tested two sustained workloads: batch generation of quote-verified classical reading lessons (48 prompts per concurrency tier, 320-token cap, hidden chain-of-thought disabled, 0% HTTP errors) and multi-week pretraining of a 775.2M-parameter byte-level Mixture-of-Experts model.</p>
+<h3 id="inference-runtime-comparison">Inference runtime comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Runtime and model (32 GB R9700)</th>
+<th align="right" class="num">Concurrency</th>
+<th align="right" class="num">Decode (tok/s)</th>
+<th align="right">Accepted words / GPU-h</th>
+<th align="right" class="num">Peak VRAM</th>
+<th align="right">GPU util / Power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>llama-server</code> Vulkan · Gemma 4 26B-A4B (4-bit)</td>
+<td align="right" class="num">8</td>
+<td align="right" class="num">210.2</td>
+<td align="right">267.6K (95.8%)</td>
+<td align="right" class="num">13.8 GiB</td>
+<td align="right">70.7% / 174 W</td>
+</tr>
+<tr>
+<td><code>llama-server</code> Vulkan · Qwen4-35B-A3B (4-bit, CPU embeddings)</td>
+<td align="right" class="num">8</td>
+<td align="right" class="num">162.8</td>
+<td align="right">208.5K (97.9%)</td>
+<td align="right" class="num">23.0 GiB</td>
+<td align="right">57.8% / 137 W</td>
+</tr>
+<tr>
+<td><code>vllm-radiance</code> ROCm · Qwen3.8-27B (MXFP4 + speculative draft)</td>
+<td align="right" class="num">8</td>
+<td align="right" class="num">230.1</td>
+<td align="right">409.2K (97.9%)</td>
+<td align="right" class="num">28.5 GiB</td>
+<td align="right">97.8% / 222 W</td>
+</tr>
+<tr>
+<td>Third-party C++20/HIP <code>Radiance</code> · Qwen4-35B-A3B (4-bit + speculative draft + NVMe embeddings)</td>
+<td align="right" class="num">32</td>
+<td align="right" class="num">1,012.5</td>
+<td align="right">1,764,467 (91.7%)</td>
+<td align="right" class="num">24.9 GiB</td>
+<td align="right">93.5% / 218 W</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Eliminating the Vulkan utilization ceiling.</strong> Turning off host-RAM prompt caching and removing batch drain barriers brought <code>llama-server</code> Vulkan to its concurrency-8 peak (210.2 and 162.8 decode tokens/s), where GPU utilization plateaued at 57.8% to 70.7%. Moving the 35B MoE model to a standalone C++20/HIP runtime with 3-token speculative decoding and NVMe-backed per-layer embeddings scaled from 174.0 decode tokens/s at concurrency 1 to 1,012.5 aggregate decode tokens/s at concurrency 32 (43.8 tokens/s per request, 8,105 accepted words/Wh)—8.46 times the accepted-word throughput of Vulkan on the same model family.</li>
+</ul>
+<p>I designed the workload, configured each third-party runtime and analyzed the results.</p>
+<h3 id="long-horizon-pretraining-stability">Long-horizon pretraining stability</h3>
+<ul>
+<li><strong>338.1 productive GPU-hours across 86 sessions.</strong> Pretraining <code>Forge V12</code> (775.2M parameters: a 270.1M recurrent byte-level MoE backbone with <code>grouped_mm</code> and FP32 master weights under BF16 autocast, plus a 502.9M sparse n-gram table updated row-sparsely in 16.38 GiB reserved VRAM at 25.1 KB/s) reached 29.6 GB of text (1,824,254 steps and 417 SHA-256-verified checkpoints across 19 preemptions for interactive jobs) with 0 non-finite loss events. <code>torch.compile</code> and FP8 linear layers were left disabled after earlier RDNA4 parity and throughput checks showed regressions.</li>
+</ul>
+<p>A later 1.00 GB diversified-data pilot reduced average prediction loss across 14 domains from 1.5724 to 1.2196 bits per character, while FineWeb-Edu retention loss increased from 1.0595 to 1.1125 bits per byte. As of December 30, the experimental run had reached 32.06 GB toward 40 GB.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Single seed.</strong> The kernel microbenchmarks used one seed and up to 300 steps each.</li>
+<li><strong>One model size per study.</strong> The kernel comparison used a single 355.6M dense model on one GPU.</li>
+<li><strong>Automated acceptance checks.</strong> The 48-packet inference sweeps ran with hidden chain-of-thought disabled (0 reasoning tokens); accepted-word rates measure automated verbatim-quote, 4-gram repetition, and clean-stop checks rather than human grading.</li>
+</ul></article></main><footer class="foot"><div class="g foot-in"><div class="foot-id"><a class="foot-name" href="/">b-clown-code</a><p class="foot-tag">Machine learning, systems software and digital hardware</p></div><nav class="foot-cols" aria-label="Footer"><div><a href="/projects/">Projects</a><a href="/research/">Research library</a><a href="/about/">About my work</a></div><div><a href="https://github.com/b-clown-code">GitHub ↗</a><a href="https://huggingface.co/bclownin">Hugging Face ↗</a></div></nav></div></footer></body></html>

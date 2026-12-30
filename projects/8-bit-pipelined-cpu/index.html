@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8-bit FPGA processor | b-clown-code</title><meta name="description" content="I designed a pipelined CPU in Verilog. The browser simulation matched the hardware description cycle by cycle across 330 test programs."><link rel="canonical" href="https://b-clown-code.github.io/projects/8-bit-pipelined-cpu/"><meta property="og:type" content="website"><meta property="og:title" content="8-bit FPGA processor | b-clown-code"><meta property="og:url" content="https://b-clown-code.github.io/projects/8-bit-pipelined-cpu/"><meta property="og:description" content="I designed a pipelined CPU in Verilog. The browser simulation matched the hardware description cycle by cycle across 330 test programs."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%231c2927'/%3E%3Cpath d='M9 6v18h10a6 6 0 0 0 0-12h-5' stroke='%23f8f7f2' stroke-width='3'/%3E%3Ccircle cx='16' cy='18' r='2' fill='%23fc9467'/%3E%3C/svg%3E"><link rel="preload" href="/fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap;src:url(/fonts/instrument-sans-latin-wdth-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:500;font-style:normal;font-display:swap;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Permanent Marker";font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/permanent-marker-latin-400-normal.woff2) format("woff2")}</style><link rel="stylesheet" href="/_astro/Base.C_m5p2T-.css"><style>.cpu-intro[data-astro-cid-yq2gsstb] img[data-astro-cid-yq2gsstb]{object-fit:contain;max-width:100%;height:auto;max-height:32rem;display:block}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="g"><a class="name" href="/" aria-label="b-clown-code home"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"></rect><path d="M9 6v18h10a6 6 0 0 0 0-12h-5" stroke="var(--bg-canvas)" stroke-width="3"></path><circle cx="16" cy="18" r="2" fill="#fc9467"></circle></svg>b-clown-code</a><nav aria-label="Main"><a href="/projects/">Projects</a><a href="/cpu-lab/">CPU lab</a><a href="/v10/">ancientGPT</a><a href="/about/">About</a><a class="profile" href="https://github.com/b-clown-code">GitHub <span aria-hidden="true">↗</span></a></nav></div></header><main id="main" class="g"><article class="prose" data-astro-cid-yq2gsstb><p class="crumb" data-astro-cid-yq2gsstb><a href="/projects/" data-astro-cid-yq2gsstb>&larr; All projects</a></p><h1 data-astro-cid-yq2gsstb>8-bit FPGA processor</h1><p data-astro-cid-yq2gsstb><a href="https://github.com/b-clown-code/8-bit-verilog-processor" data-astro-cid-yq2gsstb>Source on GitHub</a></p><ul class="tags" aria-label="Technologies" data-astro-cid-yq2gsstb><li data-astro-cid-yq2gsstb>Verilog</li><li data-astro-cid-yq2gsstb>Vivado</li><li data-astro-cid-yq2gsstb>Artix-7</li><li data-astro-cid-yq2gsstb>Spartan-7</li><li data-astro-cid-yq2gsstb>Icarus Verilog</li><li data-astro-cid-yq2gsstb>TypeScript</li></ul><div class="cpu-intro" data-astro-cid-yq2gsstb><img src="/img/old-output.jpg" alt="The CPU displays HELLO WORLD alongside its instruction listing" data-astro-cid-yq2gsstb><p data-astro-cid-yq2gsstb>The pipelined CPU sends characters to a monitor through a custom data bus. A text converter produces the assembly instructions that feed its 16-bit instruction memory.</p><img src="/img/old-cpu.jpg" alt="The single-cycle CPU running on a Nexys A7 FPGA board" loading="lazy" data-astro-cid-yq2gsstb><p data-astro-cid-yq2gsstb>The earlier single-cycle design runs on a Nexys A7. Its switches allow instructions to be entered by hand.</p></div><p data-astro-cid-yq2gsstb><a href="/cpu-lab/" data-astro-cid-yq2gsstb>Open the CPU lab</a></p><h2 id="overview">Overview</h2>
+<p>This 2024 design is an 8-bit Harvard-architecture processor with a 16-bit instruction set of 14 instructions and a five-stage, MIPS-style pipeline. Instruction memory holds one instruction per address, so fetching an instruction requires no byte assembly. The single-cycle design ran on a Nexys A7 (Artix-7); the pipelined version was ported to a Real Digital Boolean Board (Spartan-7).</p>
+<h3 id="tracing-a-load-use-hazard">Tracing a load-use hazard</h3>
+<p>In the <em>Load-use stall</em> demo, a store places a byte in memory. The next instruction loads it into R2. The following <code>ADD R3, R2, R2</code> should double that byte. Decode holds the add for one clock, but the forwarding path supplies a stale value and R3 stays zero. The second half of the program repeats the load with three intervening no-ops. This time the add reads the updated register.</p>
+<h3 id="reading-the-pipeline-view">Reading the pipeline view</h3>
+<ul>
+<li><strong>Chips</strong> along the top are the instructions in flight, one per stage. A dashed chip in IF is the word being fetched; it gets a pipeline slot only when IF/ID latches it.</li>
+<li><strong>Wires</strong> light up when they carry a value that cycle. Teal marks a forwarding path into the ALU, or the store-data bypass. Red marks a taken branch.</li>
+<li><strong>Pipeline registers</strong> (the tall bars) turn purple when a stall holds IF/ID, and red when a taken branch flushes them.</li>
+<li><strong>Pipeline diagram.</strong> Each row is one instruction and each column one clock. Stalls show as repeated stages, and flushed instructions show ×. Click any column to return to that cycle.</li>
+<li><strong>Data memory</strong> slots 0 to 7 are outlined because JUMP and BEQ take their target address from them.</li>
+</ul>
+<h3 id="programming-in-binary">Programming in binary</h3>
+<p>The single-cycle CPU can execute instructions entered by hand. After its stored program completes, it reads each instruction from the board’s 16 slide switches and executes it on a press of the centre button, BTNC. The front panel turns this into a challenge. Each of its four tasks has a par number of button presses, the reference card lists the opcodes, and the switch colours mark the instruction fields. As on the board, jumps and branches do nothing in switch mode.</p>
+<h2 id="architecture">Architecture</h2>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program counter</td>
+<td>8 bits. Increments every cycle unless decode stalls; a taken branch or jump loads it from data memory.</td>
+</tr>
+<tr>
+<td>Instruction memory</td>
+<td>256 × 16-bit words, read combinationally. Address 0 holds a padding word; programs start at address 1.</td>
+</tr>
+<tr>
+<td>Register file</td>
+<td>Eight 8-bit registers, R0 to R7. Writes to R0 are discarded. Write-back data is bypassed to the decode-stage read ports.</td>
+</tr>
+<tr>
+<td>ALU</td>
+<td>AND, OR, ADD, SUB, unsigned set-less-than, NOR, set-equal. Its zero output decides BEQ.</td>
+</tr>
+<tr>
+<td>Data memory</td>
+<td>256 bytes, combinational read and clocked write.</td>
+</tr>
+<tr>
+<td>Pipeline registers</td>
+<td>IF/ID, ID/EX, EX/MEM, MEM/WB.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="instruction-format">Instruction format</h3>
+<p>Every instruction is one 16-bit word. Fields overlap: register-register instructions use RA and RB inside the immediate field.</p>
+<table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>15–11</th>
+<th>10–8</th>
+<th>7–0</th>
+<th>5–3</th>
+<th>2–0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Field</td>
+<td>funct</td>
+<td>RT (target)</td>
+<td>immediate</td>
+<td>RA</td>
+<td>RB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="instruction-set-reference">Instruction set reference</h2>
+<table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th class="num">funct</th>
+<th>Operation</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AND RT, RA, RB</code></td>
+<td class="num"><code>00000</code></td>
+<td>RT ← RA &#x26; RB</td>
+<td></td>
+</tr>
+<tr>
+<td><code>OR RT, RA, RB</code></td>
+<td class="num"><code>00001</code></td>
+<td>RT ← RA | RB</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ADD RT, RA, RB</code></td>
+<td class="num"><code>00010</code></td>
+<td>RT ← RA + RB</td>
+<td>8-bit wrap-around</td>
+</tr>
+<tr>
+<td><code>SUB RT, RA, RB</code></td>
+<td class="num"><code>00011</code></td>
+<td>RT ← RA − RB</td>
+<td></td>
+</tr>
+<tr>
+<td><code>SLT RT, RA, RB</code></td>
+<td class="num"><code>00100</code></td>
+<td>RT ← (RA &#x3C; RB) ? 1 : 0</td>
+<td>unsigned compare</td>
+</tr>
+<tr>
+<td><code>NOR RT, RA, RB</code></td>
+<td class="num"><code>00101</code></td>
+<td>RT ← ~(RA | RB)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>SETEQUAL RT, RA, RB</code></td>
+<td class="num"><code>00110</code></td>
+<td>RT ← (RA = RB) ? 1 : 0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>LI RT, imm</code></td>
+<td class="num"><code>01000</code></td>
+<td>RT ← imm</td>
+<td>ALU computes imm + 0</td>
+</tr>
+<tr>
+<td><code>SB RT, addr</code></td>
+<td class="num"><code>10000</code></td>
+<td>M[addr] ← RT</td>
+<td></td>
+</tr>
+<tr>
+<td><code>LB RT, addr</code></td>
+<td class="num"><code>10001</code></td>
+<td>RT ← M[addr]</td>
+<td>stalls a dependent instruction for one cycle</td>
+</tr>
+<tr>
+<td><code>LINK addr</code></td>
+<td class="num"><code>10010</code></td>
+<td>M[addr] ← address of this LINK</td>
+<td>records a loop target</td>
+</tr>
+<tr>
+<td><code>JUMP slot, limit</code></td>
+<td class="num"><code>10011</code></td>
+<td>if limit > jumpCount: PC ← M[slot]; jumpCount ← jumpCount + 1</td>
+<td>jumpCount is never reset</td>
+</tr>
+<tr>
+<td><code>BEQ slot, RA, RB</code></td>
+<td class="num"><code>10100</code></td>
+<td>if RA = RB: PC ← M[slot]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DISPLAY RT</code></td>
+<td class="num"><code>11000</code></td>
+<td>no effect in the core</td>
+<td>the board display is driven by switches</td>
+</tr>
+</tbody>
+</table>
+<p>Branch and jump targets are never encoded in the instruction. A program first stores the target address in a data-memory slot, with LINK for a backward target or with LI and SB for a forward one, and then names the slot. The examples in the lab use both patterns.</p>
+<h2 id="pipeline-behaviour">Pipeline behaviour</h2>
+<ul>
+<li><strong>Forwarding.</strong> The ALU inputs take a result from the EX/MEM register when the instruction one ahead writes the register being read, and from MEM/WB when the instruction two ahead does. The decode stage also reads write-back data directly through the register-file bypass.</li>
+<li><strong>Load-use stall.</strong> When the instruction in EX is LB and the instruction in decode reads its target register, IF/ID and the PC hold for one cycle and a bubble enters EX.</li>
+<li><strong>Branches and jumps.</strong> BEQ and JUMP resolve in the memory stage, where the target is read from data memory. While one is in EX, fetch stalls. A taken branch or jump costs 3 cycles, and one not taken costs 1. A load-use stall also costs 1.</li>
+</ul>
+<h3 id="hazards-the-design-does-not-cover">Hazards the design does not cover</h3>
+<p>Later simulation tests of the original Verilog in Icarus Verilog identified three hazard-logic bugs:</p>
+<ul>
+<li><strong>Load-use.</strong> The pipeline correctly stalls after a load, but forwarding passes the load instruction’s ALU output instead of the byte it read. An instruction 1 or 2 places after LB therefore reads a stale value. The <em>Load-use stall</em> example in the lab shows it.</li>
+<li><strong>Store after write.</strong> Store data is only bypassed from write-back into the memory stage. An SB 2 instructions after the instruction that writes its register stores the old value. See the <em>Store hazard</em> example.</li>
+<li><strong>Same register twice.</strong> The register-file bypass checks RA first and RB only if RA does not match. When RA = RB, only RA gets the new value, so ADD R6, R5, R5 can add a new and an old copy of R5.</li>
+</ul>
+<p>The later Boolean Board version has the same stall, forwarding and register-file logic, and gives the same results in simulation. These findings come from simulation and have not been reproduced on the boards.</p>
+<h3 id="potential-corrections">Potential corrections</h3>
+<p>The lab reproduces the original RTL. Potential corrections include:</p>
+<ol>
+<li><strong>Load-use.</strong> On the MEM/WB forwarding path, forward the write-back value (the load data for LB) instead of the ALU result.</li>
+<li><strong>Store after write.</strong> Forward the store data in EX through the same multiplexers as the ALU operands, instead of only bypassing write-back into the memory stage.</li>
+<li><strong>Same register twice.</strong> Make the two register-file bypass checks independent, so RA and RB can both receive the write-back value.</li>
+</ol>
+<h2 id="verification">Verification</h2>
+<p>The browser model is a TypeScript translation of the RTL at the vendored RTL snapshot. A checker written by AI coding agents compares the models as follows:</p>
+<ul>
+<li>Runs the unmodified Verilog in Icarus Verilog. A small testbench zeroes every register and memory byte at start-up, as the FPGA does, and prints 35 internal signals each cycle.</li>
+<li>Runs the browser model on the same program and compares the two traces line by line, then compares the final data memory.</li>
+<li>Covers the directed hazard tests, every example in the lab and 300 seeded random programs. Each directed program runs twice, once halting at the end of instruction memory and once looping (switch 3 on).</li>
+<li>Checks the lab’s assembler against the original Python assembler, <code>Pyssembler.py</code>, on every program written in the original syntax.</li>
+</ul>
+<p>Result: 330 of 330 programs, 67,830 cycles, 0 mismatches. The assembler output matched <code>Pyssembler.py</code> on 11 of 11 programs. To confirm that the checker can fail, 8 deliberate bugs were planted in the model, such as dropping MEM/WB forwarding or changing the LINK address, and each one was caught.</p>
+<p>The front panel is checked the same way against the single-cycle Verilog (<code>Top.v</code>, last edited in November 2024; not yet published). The testbench makes three changes so that simulation matches the board: the 10 ms button debouncer becomes a one-clock pulse, incomplete sensitivity lists become <code>@(*)</code> as synthesis treats them, and registers start at zero as the FPGA’s do. Result: 18 of 18 programs and 368 button presses match, covering the four challenge solutions, every opcode and 300 random presses. One finding from the RTL: the latched instruction keeps executing on every internal clock until the next press. An instruction that reads its own target therefore either settles (<code>ADD R1, R1, R1</code> doubles until it reaches 0) or never does (<code>ADD R1, R1, R2</code> gives a different value for a different press timing). The lab reproduces the settled values and warns about the rest. 3 deliberately planted model bugs were each caught.</p>
+<h2 id="hardware-and-tools">Hardware and tools</h2>
+<ul>
+<li><strong>Boards.</strong> The single-cycle version ran on a Nexys A7 (Artix-7), programmed through its switches in switch mode, with results on three digits of the seven-segment display. The pipelined version also ran on the Nexys A7, where switches select a register or memory address for the display, and was then ported to a Real Digital Boolean Board (Spartan-7) with a custom data bus out to a display module.</li>
+<li><strong>Toolchain.</strong> Assemblers in C++ and Python turn assembly into the memory image. A separate tool converts text strings into assembly.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The pipeline view models the CPU core only. Switches, buttons, the seven-segment driver and the Boolean Board’s data bus are not simulated; its display shows a register the way the board’s register view does.</li>
+<li>The front panel starts in switch mode with an empty stored program. On the board, the CPU first ran whatever program was loaded. The last one in the project is a LINK/JUMP test whose jump counter is a combinational loop (<code>jumpCount = jumpCount + 1</code> inside <code>always @(*)</code>), so its end state is not defined by the RTL and is not modelled.</li>
+<li>The RTL contains latches in its decode logic and a branch signal assigned in two places. Icarus Verilog resolves these deterministically, and the lab follows Icarus. A synthesized design could behave differently in those corners.</li>
+<li><code>DISPLAY</code> shows a register on the seven-segment display in the single-cycle version, but decodes to no operation in the pipelined core.</li>
+</ul>
+<h2 id="implementation">Implementation</h2>
+<p>The CPU, instruction set and assemblers were built in 2024 without AI tools. AI coding agents later wrote the browser models and RTL checkers under human direction.</p>
+<p>Evidence in the site source under <code>scripts/cpu-rtl/vendor/</code> includes <code>Control.v</code> for stalls and forwarding, <code>Registers.v</code> for register-file bypass and <code>Pyssembler.py</code> for the assembler.</p></article></main><footer class="foot"><div class="g foot-in"><div class="foot-id"><a class="foot-name" href="/">b-clown-code</a><p class="foot-tag">Machine learning, systems software and digital hardware</p></div><nav class="foot-cols" aria-label="Footer"><div><a href="/projects/">Projects</a><a href="/research/">Research library</a><a href="/about/">About my work</a></div><div><a href="https://github.com/b-clown-code">GitHub ↗</a><a href="https://huggingface.co/bclownin">Hugging Face ↗</a></div></nav></div></footer></body></html>
